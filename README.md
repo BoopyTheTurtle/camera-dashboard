@@ -1,0 +1,67 @@
+# Camera Sensor Dashboard
+
+A self-hosted, end-to-end encrypted system that streams video and audio from 5–10 phones
+on mobile data into one dashboard, with remote camera control and configurable recording.
+The server routes and stores only ciphertext.
+
+- **What and why:** [docs/spec.md](docs/spec.md)
+- **Build order:** [docs/implementation-plan.md](docs/implementation-plan.md)
+- **Decisions:** [docs/adr/](docs/adr/)
+
+## Layout
+
+| Path | Holds | Status |
+| --- | --- | --- |
+| `apps/api/` | FastAPI control plane: auth, pairing, sessions, tokens | Skeleton |
+| `apps/dashboard/` | React + Vite PWA for PC and phone | Skeleton |
+| `apps/camera/` | Expo React Native camera app | Placeholder |
+| `services/recorder/` | Optional Python recorder bot | Placeholder |
+| `packages/protocol/` | Versioned control-message schemas | Placeholder |
+| `packages/crypto-ts/` | Shared key wrapping and file encryption | Placeholder |
+| `infra/` | Compose, LiveKit, and Caddy config | Placeholder |
+| `docs/` | Spec, plan, ADRs | Current |
+
+## Requirements
+
+- Python 3.12 and [uv](https://docs.astral.sh/uv/)
+- Node 24 (see `.nvmrc`) and npm
+- Docker, from Phase 2 onward
+
+## Setup and checks
+
+```bash
+uv sync --all-packages
+```
+
+```bash
+npm install
+```
+
+```bash
+uvx pre-commit install
+```
+
+Run the same checks CI runs:
+
+```bash
+uv run ruff check . && uv run ruff format --check . && uv run mypy apps/api/src apps/api/tests && uv run pytest
+```
+
+```bash
+npm run check
+```
+
+## Run locally
+
+```bash
+uv run uvicorn camdash_api.main:app --reload
+```
+
+```bash
+npm run dev -w apps/dashboard
+```
+
+## Contributing
+
+Every change lands through a pull request against `main`, with conventional commit
+messages and green CI. A change to a design decision adds or updates an ADR.

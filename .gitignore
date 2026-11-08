@@ -1,0 +1,45 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Expo / React Native (apps/camera)
+.expo/
+apps/camera/ios/
+apps/camera/android/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Secrets: only the .example files are committed
+.env
+.env.*
+!.env.example
+
+# Recordings and local media never enter git
+recordings/
+*.mp4
+*.webm
+*.mkv
+
+# Spike scratch output
+spikes/**/output/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
