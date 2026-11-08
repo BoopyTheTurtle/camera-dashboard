@@ -45,7 +45,9 @@ Gather these before Phase 1. The spikes stall without them.
 6. ADRs 0001–0004: LiveKit, the E2EE key scheme, React Native over Flutter, and
    monorepo tooling. *(Done.)*
 7. Create the private GitHub repository, push, and protect `main`: pull requests only,
-   CI required.
+   CI required. *(Repository created and CI green. Protection is blocked: GitHub Free
+   offers no branch protection or rulesets on private repositories. Upgrade to GitHub Pro
+   to enable it.)*
 8. `packages/protocol`: JSON Schema for the version 1 control-message envelope, code
    generation to TypeScript and Python types, and a CI check that fails when generated
    code is stale.
