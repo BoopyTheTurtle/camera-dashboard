@@ -8,7 +8,9 @@ still applies; this file wins on conflicts.
 Camera Sensor Dashboard: phones stream end-to-end encrypted video through LiveKit into a
 web dashboard. Read `docs/spec.md` for requirements (IDs F1–F10, N1–N6) and
 `docs/implementation-plan.md` for the phase currently in progress. Decisions live in
-`docs/adr/`.
+`docs/adr/`. Start each session by reading the newest entry in `docs/progress.md`; its
+"Resume here" names the next task. When asked to log progress, add a dated entry at the
+top of that file, then commit and push.
 
 ## Commands
 
