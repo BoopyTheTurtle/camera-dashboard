@@ -2,6 +2,42 @@
 
 Newest entry first. Each entry records what changed, what is decided, and where to resume.
 
+## 2026-11-12 — Protocol package built; design review rewrites the plan
+
+**Done**
+
+- Built `packages/protocol` (Phase 0, task 8): `SignedMessage` and `ControlEnvelope`
+  schemas, generated TypeScript types and Pydantic models, shared fixtures, and a CI job
+  that fails on stale generated code. Open as pull request 3, CI green.
+- Fixed the secret-scan job, which lacked permission to read pull request commits.
+- Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
+  a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
+
+**Decided**
+
+- A device joins the team only when a trusted device signs it onto a roster; the server
+  cannot add one (N7, ADR 0002).
+- Each camera encrypts with its own media key. The pairing QR code carries a one-time
+  pairing secret, never a media key (ADR 0002).
+- The camera is the only recorder; one pipeline covers phone storage, server storage, and
+  gap filling (ADR 0005).
+- The browser camera comes first; the native app moves to Phase 6 (ADR 0006).
+- OpenAPI is the REST contract; JSON Schema stays the control-message contract (ADR 0007).
+- v1 drops the 2FA app, Garage, viewer-side recording, and the recorder bot.
+
+**Open**
+
+- ADR 0002 is still Proposed; confirm it before Phase 2.
+- Merge pull request 3, then the design-review pull request stacked on it.
+- Dependabot pull requests 1 (TypeScript 7, a major bump) and 2 (uvicorn) await review.
+- The Claude Docs original of the spec predates the review: update it or retire it.
+- Phase 1 needs a VPS, a domain, and SIM cards on two carriers.
+
+**Resume here**
+
+Phase 0, task 9: add a session ID to the control envelope, with fixtures, and regenerate.
+Then Phase 1, the walking skeleton in the browser, once the VPS and domain exist.
+
 ## 2026-11-08 — Spec imported, plan written, repository live
 
 **Done**
