@@ -26,4 +26,5 @@ assembling one from mediasoup or Janus, would cost months and still need E2EE wo
   server, which then sees metadata only.
 - LiveKit Egress cannot record E2EE rooms, because the server cannot decrypt the media.
   Recording therefore happens on the cameras themselves (ADR 0005).
-- The project follows LiveKit's release cadence; pin SDK versions after the Phase 1 walking skeleton.
+- The project follows LiveKit's release cadence; pin SDK versions after the Phase 1
+  walking skeleton.

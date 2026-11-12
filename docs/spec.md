@@ -67,7 +67,7 @@ LiveKit is the backbone: an open-source WebRTC media server with built-in E2EE f
 | Database | PostgreSQL | PostgreSQL | Users, devices, roster, sessions, recording index |
 | Recording storage | Local disk on the VPS, behind the storage interface; any S3-compatible bucket later | — | Holds encrypted recordings only |
 | Resumable uploads | tus protocol (tusd server, tus clients) | MIT | Segment uploads that survive repeated drops |
-| Device crypto | libsodium (libsodium.js in browsers, native binding in React Native) | ISC | Sealed boxes for key wrapping, XChaCha20-Poly1305 for files, Ed25519 signatures |
+| Device crypto | libsodium (libsodium.js in browsers, native binding in React Native) | ISC | XChaCha20-Poly1305 for files, sealed boxes to wrap keys, Ed25519 signatures |
 | Reverse proxy + TLS | Caddy | Apache-2.0 | Automatic HTTPS, simple config |
 | Dashboard | React + Vite + `livekit-client` | MIT / Apache-2.0 | Browser + phone dashboard (PWA) |
 | Browser camera | A camera page in the same React app | MIT / Apache-2.0 | First camera client: no install, shares the dashboard's code |
