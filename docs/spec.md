@@ -5,7 +5,7 @@ Nov 8, 2026 · @Hal · revised Nov 12, 2026
 > **Revision note.** The design review of November 12, 2026 changed this file: device keys
 > now need approval from a trusted device, each camera encrypts with its own key, recording
 > runs through one pipeline, and the browser camera comes before the native app. ADRs
-> 0002 and 0005–0007 record the reasons. The
+> 0002 and 0005–0007 record the reasons; all four are accepted. The
 > [original Claude Docs document](https://claude.ai/artifact/GVn9hBCXnjmWMZPvYWLmkQ)
 > predates these changes.
 

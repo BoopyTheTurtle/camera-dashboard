@@ -103,8 +103,8 @@ device approves it.
    verification, tested against fixed vectors.
 7. Enrolment and roster: the device that creates the team signs roster version 1; an
    enrolled device approves each newcomer by QR code and signs it on. Decide here how a
-   device with no camera enrols, and where browsers keep private keys (ADR 0002, open
-   points).
+   device with no camera enrols, and where browsers keep private keys; record each choice
+   in a new ADR.
 8. Dashboard shell: login, enrolment, a roster view that shows the version, and an
    installable PWA with a strict Content Security Policy.
 
@@ -295,14 +295,12 @@ Automated tests guard the code; device checklists guard the phones, which CI can
 
 ## Open questions
 
-1. **ADR 0002.** Confirm the signed roster, per-camera keys, and the Ed25519 signing key
-   pair before Phase 2.
-2. **VPS provider and domain.** Needed before Phase 1.
-3. **Devices without a camera.** A desktop PC cannot scan a QR code; Phase 2 must choose
+1. **VPS provider and domain.** Needed before Phase 1.
+2. **Devices without a camera.** A desktop PC cannot scan a QR code; Phase 2 must choose
    between scanning the other way and a typed code backed by a PAKE.
-4. **Browser key storage.** IndexedDB or non-extractable WebCrypto keys; decide in
+3. **Browser key storage.** IndexedDB or non-extractable WebCrypto keys; decide in
    Phase 2.
-5. **Python protocol models.** Nothing in v1 imports them (ADR 0007). Keep them for the
+4. **Python protocol models.** Nothing in v1 imports them (ADR 0007). Keep them for the
    recorder bot or remove them.
-6. **The Claude Docs original of the spec.** It predates the design review. Either bring
+5. **The Claude Docs original of the spec.** It predates the design review. Either bring
    it up to date or retire it in favour of `docs/spec.md`.

@@ -8,10 +8,12 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 
 - Built `packages/protocol` (Phase 0, task 8): `SignedMessage` and `ControlEnvelope`
   schemas, generated TypeScript types and Pydantic models, shared fixtures, and a CI job
-  that fails on stale generated code. Open as pull request 3, CI green.
+  that fails on stale generated code. Merged as pull request 3.
 - Fixed the secret-scan job, which lacked permission to read pull request commits.
 - Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
   a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
+  Merged as pull request 4.
+- Merged Dependabot pull requests 1 (TypeScript 7) and 2 (uvicorn minimum version).
 
 **Decided**
 
@@ -23,13 +25,11 @@ Newest entry first. Each entry records what changed, what is decided, and where 
   gap filling (ADR 0005).
 - The browser camera comes first; the native app moves to Phase 6 (ADR 0006).
 - OpenAPI is the REST contract; JSON Schema stays the control-message contract (ADR 0007).
+- ADR 0002 is accepted, including the Ed25519 signing key pair per device.
 - v1 drops the 2FA app, Garage, viewer-side recording, and the recorder bot.
 
 **Open**
 
-- ADR 0002 is still Proposed; confirm it before Phase 2.
-- Merge pull request 3, then the design-review pull request stacked on it.
-- Dependabot pull requests 1 (TypeScript 7, a major bump) and 2 (uvicorn) await review.
 - The Claude Docs original of the spec predates the review: update it or retire it.
 - Phase 1 needs a VPS, a domain, and SIM cards on two carriers.
 
