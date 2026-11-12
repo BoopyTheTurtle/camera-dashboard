@@ -45,6 +45,12 @@ describe("validateJoinSettings", () => {
     expect(validateJoinSettings({ ...VALID, [field]: value }, 16)).toHaveLength(1);
   });
 
+  it("names the identity field the way the page labels it", () => {
+    const bad = { ...VALID, identity: "has space" };
+    expect(validateJoinSettings(bad, 16)[0]).toMatch(/^Camera name:/);
+    expect(validateJoinSettings(bad, 16, "Your name")[0]).toMatch(/^Your name:/);
+  });
+
   it("reports every problem at once", () => {
     const empty = { room: "", identity: "", accessToken: "", passphrase: "" };
     expect(validateJoinSettings(empty, 16)).toHaveLength(4);

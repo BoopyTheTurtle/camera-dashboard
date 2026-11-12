@@ -20,6 +20,9 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 - Wrote the VPS setup scripts and runbook (`infra/vps/`): server hardening, deploy from a
   committed version, generated secrets, and a public mode for the smoke test. Tested in a
   container; not yet run on a real server.
+- Built the dashboard view (Phase 1, task 4): one tile per camera, decrypted in the
+  browser, low layer in the grid and high layer plus audio on focus. Browser tests prove
+  the encryption end to end: the wrong passphrase decodes nothing.
 - Fixed the secret-scan job, which lacked permission to read pull request commits.
 - Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
   a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
@@ -47,9 +50,10 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 
 **Resume here**
 
-Phase 1, task 4: the dashboard joins the room, derives each camera's key, decrypts, and
-shows the grid. It gives the first proof that encryption works end to end, and a viewer
-with the wrong passphrase must see nothing. Tasks 4–5 can be built against the local stack. Task 6 (carrier measurements) and
+Phase 1, task 6: measurements on real phones and carriers. Tasks 1–5 are built and pass
+against the local stack with a fake camera. Everything left in Phase 1 needs the VPS:
+deploy with `infra/vps/README.md`, then run the four VPS checks and the latency, carrier,
+and browser-matrix measurements. Task 6 (carrier measurements) and
 the four VPS checks in `infra/compose/README.md` need the VPS, a domain, and SIM cards.
 
 ## 2026-11-08 — Spec imported, plan written, repository live

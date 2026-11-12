@@ -5,8 +5,35 @@ phones ([ADR 0006](../../docs/adr/0006-browser-camera-first.md)).
 
 | Path | Page | Status |
 | --- | --- | --- |
-| `/` | Dashboard grid | Placeholder; the live grid is Phase 1, task 4 |
+| `/` | Dashboard | Shows every camera in a room, decrypted in the browser |
 | `/camera` | Browser camera | Publishes encrypted video and audio |
+
+## Dashboard
+
+The page joins a room as a viewer and shows one tile per camera. It derives each camera's
+key in the browser and decrypts there; the server forwards ciphertext throughout.
+
+To keep mobile data down, it subscribes by hand:
+
+| What | When |
+| --- | --- |
+| Video, low layer (180p) | Every camera in the grid |
+| Video, high layer (720p) | The focused camera |
+| Audio | The focused camera only |
+
+Because cameras publish with dynacast, a layer nobody asks for is not even sent.
+
+A tile reports one of four states:
+
+| State | Meaning |
+| --- | --- |
+| Waiting | The camera is in the room; no video has arrived yet |
+| Live | Video is decrypting and playing |
+| Cannot decrypt | Frames arrive, but this viewer's passphrase does not open them |
+| Not encrypted | The camera publishes in clear; the dashboard refuses to show it |
+
+The dashboard takes the same four values as the camera, with a viewer's name in place of
+the camera's, and accepts the same link format: `/#room=field-1&id=edgar-pc&access=…&pass=…`.
 
 ## Browser camera
 
@@ -38,6 +65,8 @@ verified devices, and the link with a pairing QR code.
 | Path | Holds |
 | --- | --- |
 | `src/camera/` | Camera page; `CameraSession.ts` holds the join-encrypt-publish sequence, free of React |
+| `src/viewer/` | Dashboard tiles; `ViewerSession.ts` holds the join-decrypt-subscribe logic, free of React |
+| `src/components/` | The join form both pages share |
 | `src/media/` | Per-participant key provider, the dev key derivation, and the E2EE worker |
 | `src/api/` | Calls to the API (dev-only, hand-written until the generated client arrives) |
 | `src/lib/` | Pure helpers |
