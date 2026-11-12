@@ -36,7 +36,8 @@ Run every command from the repository root.
 
 1. Copy `infra/compose/.env.example` to `infra/compose/.env`. Set `CAMDASH_DOMAIN=localhost`,
    `CAMDASH_TLS=internal`, `CAMDASH_USE_EXTERNAL_IP=false`, and `CAMDASH_NODE_IP` to this
-   machine's LAN address. Generate the LiveKit key and secret as the file describes.
+   machine's LAN address. Generate the LiveKit key and secret, and the dev access token,
+   as the file describes.
 2. Start the stack:
 
    ```bash
@@ -56,7 +57,10 @@ Run every command from the repository root.
    ```
 
 The smoke test checks the API, the dashboard, LiveKit signalling, the HTTP redirect, and
-TURN over TLS on port 443. CI runs the same test on every pull request.
+TURN over TLS on port 443. With `CAMDASH_DEV_ACCESS_TOKEN` set in its environment to the
+stack's value, it also checks that the API issues a join token only to a caller holding
+the access token, and that LiveKit accepts the token and rejects a tampered one. CI runs
+the same test on every pull request.
 
 ## Run it on the VPS
 
@@ -64,7 +68,9 @@ TURN over TLS on port 443. CI runs the same test on every pull request.
    above.
 2. In `infra/compose/.env`, set `CAMDASH_DOMAIN` to the domain and `CAMDASH_TLS=acme`.
    Leave `CAMDASH_USE_EXTERNAL_IP` and `CAMDASH_NODE_IP` unset. Generate a fresh LiveKit
-   key and secret on the VPS; never reuse local test values.
+   key and secret and a fresh dev access token on the VPS; never reuse local test values.
+   The dev access token is the only thing guarding the stack until Phase 2, so share it
+   with nobody outside the team and take the stack down between tests.
 3. Start the stack with the same `up` command.
 
 ## Verified, and still to verify

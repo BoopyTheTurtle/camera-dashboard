@@ -64,7 +64,8 @@ marked dev-only in the code.
    TURN over TLS on 443. *(Built and smoke-tested locally and in CI. Four checks await the
    VPS; `infra/compose/README.md` lists them.)*
 2. API: one endpoint that mints LiveKit tokens. **Shortcut:** a static access token from
-   the environment guards it; Phase 2 replaces it with accounts.
+   the environment guards it; Phase 2 replaces it with accounts. *(Done: `POST
+   /dev/tokens`, tested against a live LiveKit in the smoke test.)*
 3. Browser camera page: publish 720p30 video and audio with simulcast and adaptive
    bitrate, encrypted with a per-participant key.
 4. Dashboard: join the room, decrypt, show the grid, and focus one feed; subscribe to the

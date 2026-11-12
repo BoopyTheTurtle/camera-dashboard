@@ -5,6 +5,7 @@ description = "Control plane: auth, pairing, sessions, LiveKit tokens, recording
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
+    "livekit-api>=1.2.2",
     "pydantic-settings>=2.6",
     "uvicorn[standard]>=0.54.0",
 ]

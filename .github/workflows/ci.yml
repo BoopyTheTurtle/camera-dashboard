@@ -75,8 +75,10 @@ jobs:
       LIVEKIT_API_KEY: ci
     steps:
       - uses: actions/checkout@v7
-      - name: Generate a throwaway LiveKit secret
-        run: echo "LIVEKIT_API_SECRET=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - name: Generate throwaway secrets
+        run: |
+          echo "LIVEKIT_API_SECRET=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "CAMDASH_DEV_ACCESS_TOKEN=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
       - name: Build and start the stack
         run: docker compose -f infra/compose/compose.yaml up -d --build --wait
       - name: Smoke test

@@ -50,6 +50,11 @@ services:
     restart: unless-stopped
     environment:
       CAMDASH_ENVIRONMENT: ${CAMDASH_ENVIRONMENT:-dev}
+      CAMDASH_LIVEKIT_URL: wss://livekit.${CAMDASH_DOMAIN}
+      CAMDASH_LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      CAMDASH_LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      # DEV-ONLY (remove in Phase 2). Empty disables the token endpoint.
+      CAMDASH_DEV_ACCESS_TOKEN: ${CAMDASH_DEV_ACCESS_TOKEN:-}
 
 configs:
   # Inline because it needs the domain, and LiveKit's config file takes no variables.

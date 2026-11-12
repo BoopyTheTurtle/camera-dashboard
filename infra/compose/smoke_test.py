@@ -4,20 +4,25 @@ Run it against a stack started with CAMDASH_DOMAIN=localhost and CAMDASH_TLS=int
 
     python infra/compose/smoke_test.py
 
+Set CAMDASH_DEV_ACCESS_TOKEN to the stack's value to include the token-endpoint checks.
+
 It connects to 127.0.0.1 and names each host through SNI and the Host header, so it needs
 no DNS or hosts-file entries. Certificates come from Caddy's local test CA and are not
 verified; never point this script at anything but a local test stack.
 """
 
 import http.client
+import json
 import os
 import socket
 import ssl
 import sys
 import time
+from urllib.parse import quote
 
 ADDRESS = "127.0.0.1"
 DOMAIN = os.environ.get("CAMDASH_DOMAIN", "localhost")
+DEV_ACCESS_TOKEN = os.environ.get("CAMDASH_DEV_ACCESS_TOKEN", "")
 STUN_BINDING_REQUEST = b"\x00\x01\x00\x00\x21\x12\xa4\x42"
 STUN_BINDING_SUCCESS = b"\x01\x01"
 
@@ -34,15 +39,30 @@ def _tls_socket(host: str) -> ssl.SSLSocket:
     return _tls_context().wrap_socket(raw, server_hostname=host)
 
 
-def https_get(host: str, path: str) -> tuple[int, str, dict[str, str]]:
+def https_request(
+    method: str,
+    host: str,
+    path: str,
+    *,
+    json_body: dict[str, str] | None = None,
+    bearer: str | None = None,
+) -> tuple[int, str, dict[str, str]]:
+    headers = {"Host": host}
+    body = None
+    if json_body is not None:
+        body = json.dumps(json_body)
+        headers["Content-Type"] = "application/json"
+    if bearer is not None:
+        headers["Authorization"] = f"Bearer {bearer}"
+
     connection = http.client.HTTPSConnection(ADDRESS, 443, timeout=5, context=_tls_context())
     connection.sock = _tls_socket(host)
-    connection.request("GET", path, headers={"Host": host})
+    connection.request(method, path, body=body, headers=headers)
     response = connection.getresponse()
-    body = response.read().decode("utf-8", errors="replace")
-    headers = {name.lower(): value for name, value in response.getheaders()}
+    text = response.read().decode("utf-8", errors="replace")
+    response_headers = {name.lower(): value for name, value in response.getheaders()}
     connection.close()
-    return response.status, body, headers
+    return response.status, text, response_headers
 
 
 def http_get(host: str, path: str) -> tuple[int, dict[str, str]]:
@@ -56,26 +76,26 @@ def http_get(host: str, path: str) -> tuple[int, dict[str, str]]:
 
 
 def check_api() -> str:
-    status, body, _ = https_get(f"app.{DOMAIN}", "/api/healthz")
+    status, body, _ = https_request("GET", f"app.{DOMAIN}", "/api/healthz")
     assert status == 200 and '"status":"ok"' in body, f"{status} {body[:80]}"
     return body
 
 
 def check_dashboard() -> str:
-    status, body, headers = https_get(f"app.{DOMAIN}", "/")
+    status, body, headers = https_request("GET", f"app.{DOMAIN}", "/")
     assert status == 200 and "<title>Camera Dashboard" in body, f"{status} {body[:80]}"
     assert "strict-transport-security" in headers, "HSTS header missing"
     return "index.html served with security headers"
 
 
 def check_spa_fallback() -> str:
-    status, body, _ = https_get(f"app.{DOMAIN}", "/some/deep/link")
+    status, body, _ = https_request("GET", f"app.{DOMAIN}", "/some/deep/link")
     assert status == 200 and "<title>Camera Dashboard" in body, f"{status}"
     return "unknown paths fall back to index.html"
 
 
 def check_livekit() -> str:
-    status, body, _ = https_get(f"livekit.{DOMAIN}", "/")
+    status, body, _ = https_request("GET", f"livekit.{DOMAIN}", "/")
     assert status == 200 and body.strip() == "OK", f"{status} {body[:80]}"
     return "signalling endpoint answers"
 
@@ -99,6 +119,39 @@ def check_turn_over_tls() -> str:
     return "STUN binding succeeds through TLS on 443"
 
 
+def _livekit_validates(token: str) -> int:
+    status, _, _ = https_request(
+        "GET", f"livekit.{DOMAIN}", f"/rtc/validate?access_token={quote(token)}"
+    )
+    return status
+
+
+def check_join_tokens() -> str:
+    """The API issues a token only to a caller with the access token; LiveKit accepts it."""
+    if not DEV_ACCESS_TOKEN:
+        return "skipped (CAMDASH_DEV_ACCESS_TOKEN not set)"
+    request = {"room": "smoke-test", "identity": "smoke-viewer", "role": "viewer"}
+    path = "/api/dev/tokens"
+
+    status, _, _ = https_request("POST", f"app.{DOMAIN}", path, json_body=request)
+    assert status == 401, f"no access token: expected 401, got {status}"
+    status, _, _ = https_request("POST", f"app.{DOMAIN}", path, json_body=request, bearer="wrong")
+    assert status == 401, f"wrong access token: expected 401, got {status}"
+
+    status, body, _ = https_request(
+        "POST", f"app.{DOMAIN}", path, json_body=request, bearer=DEV_ACCESS_TOKEN
+    )
+    assert status == 200, f"{status} {body[:120]}"
+    issued = json.loads(body)
+    assert issued["url"] == f"wss://livekit.{DOMAIN}", issued["url"]
+
+    token = issued["token"]
+    assert _livekit_validates(token) == 200, "LiveKit rejected a token the API issued"
+    tampered = token[:-4] + ("AAAA" if not token.endswith("AAAA") else "BBBB")
+    assert _livekit_validates(tampered) == 401, "LiveKit accepted a tampered token"
+    return "API issues a token, LiveKit accepts it and rejects a tampered one"
+
+
 CHECKS = [
     ("API through Caddy", check_api),
     ("Dashboard", check_dashboard),
@@ -106,6 +159,7 @@ CHECKS = [
     ("LiveKit signalling", check_livekit),
     ("HTTP to HTTPS redirect", check_redirect),
     ("TURN over TLS on 443", check_turn_over_tls),
+    ("Join tokens", check_join_tokens),
 ]
 
 
