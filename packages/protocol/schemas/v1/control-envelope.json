@@ -5,7 +5,7 @@
   "description": "One control-plane message between a viewer and a camera, protocol version 1. Travels serialized inside a SignedMessage body, over an E2EE LiveKit data channel.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["v", "id", "seq", "sentAt", "sender", "type", "payload"],
+  "required": ["v", "id", "session", "seq", "sentAt", "sender", "type", "payload"],
   "properties": {
     "v": {
       "description": "Protocol version. A receiver rejects versions it does not support.",
@@ -16,8 +16,13 @@
       "type": "string",
       "format": "uuid"
     },
+    "session": {
+      "description": "ID of the session this message belongs to. Receivers reject a message whose session differs from the one they are in, so a command signed in one session fails in another.",
+      "type": "string",
+      "format": "uuid"
+    },
     "seq": {
-      "description": "Per-sender sequence number, strictly increasing. Receivers reject any value at or below the last one seen from that sender (replay protection).",
+      "description": "Per-sender sequence number within the session, strictly increasing. Receivers reject any value at or below the last one seen from that sender in this session (replay protection).",
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991

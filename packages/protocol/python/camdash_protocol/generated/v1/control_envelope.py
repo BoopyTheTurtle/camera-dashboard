@@ -24,9 +24,13 @@ class ControlEnvelope(BaseModel):
     """
     Unique message ID; replies reference it in replyTo.
     """
+    session: UUID
+    """
+    ID of the session this message belongs to. Receivers reject a message whose session differs from the one they are in, so a command signed in one session fails in another.
+    """
     seq: int = Field(..., ge=0, le=9007199254740991)
     """
-    Per-sender sequence number, strictly increasing. Receivers reject any value at or below the last one seen from that sender (replay protection).
+    Per-sender sequence number within the session, strictly increasing. Receivers reject any value at or below the last one seen from that sender in this session (replay protection).
     """
     sentAt: int = Field(..., ge=0, le=9007199254740991)
     """

@@ -49,6 +49,7 @@ describe("protocol v1 schemas", () => {
     const envelope = {
       v: PROTOCOL_VERSION,
       id: "6f1c2a9e-3b4d-4c5e-8f70-9a1b2c3d4e5f",
+      session: "3d6f0a1e-8b2c-4f5a-9e7d-1c2b3a4f5e6d",
       seq: 42,
       sentAt: 1794142089000,
       sender: "viewer-pc-01",
