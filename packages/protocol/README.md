@@ -11,17 +11,24 @@ Every control message travels as two layers over an E2EE LiveKit data channel:
 1. **`SignedMessage`** (`schemas/v1/signed-message.json`): the signer's device ID, the body
    as base64url bytes, and an Ed25519 signature over those exact bytes.
 2. **`ControlEnvelope`** (`schemas/v1/control-envelope.json`): the decoded body —
-   version, message ID, per-sender sequence number, timestamps, sender, optional
-   recipient, a dotted `type` such as `camera.zoom`, and a type-specific `payload`.
+   version, message ID, session ID, per-sender sequence number, timestamp, sender,
+   optional recipient, a dotted `type` such as `camera.zoom`, and a type-specific
+   `payload`.
 
 Signing raw bytes avoids JSON canonicalization: the receiver verifies the signature first,
-then parses the body. It rejects the message when the signature fails, when `sender`
-differs from `signer`, when `v` is unsupported, or when `seq` is not above the last value
-seen from that sender. [ADR 0002](../../docs/adr/0002-e2ee-key-scheme.md) covers the keys.
+then parses the body. It rejects the message when:
 
-Two additions are planned: a session ID in the envelope, so a command signed in one
-session fails in another (Phase 0, task 9), and per-type payload schemas for zoom, torch,
-focus, and the rest (Phase 4).
+- the signature fails;
+- `sender` differs from `signer`;
+- `v` is unsupported;
+- `session` differs from the session the receiver is in;
+- `seq` is not above the last value seen from that sender in this session.
+
+The schemas check a message's shape. The receiver enforces these five rules in code,
+which arrives with remote control in Phase 4.
+[ADR 0002](../../docs/adr/0002-e2ee-key-scheme.md) covers the keys.
+
+Per-type payload schemas for zoom, torch, focus, and the rest arrive in Phase 4.
 
 Nothing in v1 imports the Python models: control messages pass between devices, and the
 server never reads them. They wait for the recorder bot

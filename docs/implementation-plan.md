@@ -46,7 +46,8 @@ criteria pass on the listed devices; a green CI run alone does not close a phase
    generation to TypeScript and Python types, and a CI check that fails when generated
    code is stale. *(Done.)*
 9. Add a session ID to the control envelope, with fixtures, and regenerate. A command
-   signed in one session must fail in another (ADR 0002, decision 7).
+   signed in one session must fail in another (ADR 0002, decision 7). *(Done. The schema
+   carries the field; the receiver's check arrives in Phase 4.)*
 
 **Exit criteria:** a fresh clone runs `uv sync --all-packages` and `npm install`, then
 passes every check locally with one command per stack; a pull request shows green CI.
@@ -152,6 +153,7 @@ short field check away from the desk.
    controls it supports.
 2. Signed commands: the viewer signs each command and adds the session ID and a sequence
    number; the camera rejects bad signatures, replays, and commands from another session.
+   `packages/protocol/README.md` lists the five receiver rules.
 3. The browser camera applies commands, offering zoom, torch, and focus where the browser
    reports them.
 4. Uninterrupted streaming in the browser (F8): Screen Wake Lock, automatic rejoin after a

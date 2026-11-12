@@ -1,6 +1,7 @@
 {
   "v": 1,
   "id": "not-a-uuid",
+  "session": "3d6f0a1e-8b2c-4f5a-9e7d-1c2b3a4f5e6d",
   "seq": 1,
   "sentAt": 1794142089000,
   "sender": "viewer-pc-01",

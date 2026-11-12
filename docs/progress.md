@@ -9,6 +9,7 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 - Built `packages/protocol` (Phase 0, task 8): `SignedMessage` and `ControlEnvelope`
   schemas, generated TypeScript types and Pydantic models, shared fixtures, and a CI job
   that fails on stale generated code. Merged as pull request 3.
+- Added the session ID to the control envelope (Phase 0, task 9). Phase 0 is complete.
 - Fixed the secret-scan job, which lacked permission to read pull request commits.
 - Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
   a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
@@ -35,8 +36,8 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 
 **Resume here**
 
-Phase 0, task 9: add a session ID to the control envelope, with fixtures, and regenerate.
-Then Phase 1, the walking skeleton in the browser, once the VPS and domain exist.
+Phase 1, the walking skeleton in the browser. It needs the VPS and domain first; task 1
+(the minimal compose stack) can be drafted against the homelab while they are arranged.
 
 ## 2026-11-08 — Spec imported, plan written, repository live
 
