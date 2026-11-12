@@ -56,6 +56,9 @@ Run every command from the repository root.
    docker compose --env-file infra/compose/.env -f infra/compose/compose.yaml down
    ```
 
+Add `--public <domain>` to test a deployed stack instead: the script then resolves names
+through DNS and verifies every certificate.
+
 The smoke test checks the API, the dashboard, LiveKit signalling, the HTTP redirect, and
 TURN over TLS on port 443. With `CAMDASH_DEV_ACCESS_TOKEN` set in its environment to the
 stack's value, it also checks that the API issues a join token only to a caller holding
@@ -64,14 +67,11 @@ the same test on every pull request.
 
 ## Run it on the VPS
 
-1. Point `app`, `livekit`, and `turn` under your domain at the VPS, and open the ports
-   above.
-2. In `infra/compose/.env`, set `CAMDASH_DOMAIN` to the domain and `CAMDASH_TLS=acme`.
-   Leave `CAMDASH_USE_EXTERNAL_IP` and `CAMDASH_NODE_IP` unset. Generate a fresh LiveKit
-   key and secret and a fresh dev access token on the VPS; never reuse local test values.
-   The dev access token is the only thing guarding the stack until Phase 2, so share it
-   with nobody outside the team and take the stack down between tests.
-3. Start the stack with the same `up` command.
+[infra/vps/README.md](../vps/README.md) walks through it: renting the server, DNS,
+hardening, deploying, and checking the result. Its scripts generate fresh secrets on the
+server; never reuse local test values there. The dev access token is the only thing
+guarding the stack until Phase 2, so share it with nobody outside the team and take the
+stack down between tests.
 
 ## Verified, and still to verify
 

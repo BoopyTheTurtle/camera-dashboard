@@ -64,7 +64,9 @@ npm run dev -w apps/dashboard
 ## Run the whole stack
 
 [infra/compose/README.md](infra/compose/README.md) explains how to start Caddy, LiveKit, and
-the API together, locally or on the VPS, and how to smoke-test them.
+the API together on this machine and how to smoke-test them.
+[infra/vps/README.md](infra/vps/README.md) covers a real server, from renting it to a
+running stack.
 
 ## Contributing
 

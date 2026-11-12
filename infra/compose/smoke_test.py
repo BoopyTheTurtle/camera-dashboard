@@ -4,13 +4,21 @@ Run it against a stack started with CAMDASH_DOMAIN=localhost and CAMDASH_TLS=int
 
     python infra/compose/smoke_test.py
 
-Set CAMDASH_DEV_ACCESS_TOKEN to the stack's value to include the token-endpoint checks.
+In this local mode it connects to 127.0.0.1 and names each host through SNI and the Host
+header, so it needs no DNS or hosts-file entries. Certificates come from Caddy's local test
+CA and are not verified.
 
-It connects to 127.0.0.1 and names each host through SNI and the Host header, so it needs
-no DNS or hosts-file entries. Certificates come from Caddy's local test CA and are not
-verified; never point this script at anything but a local test stack.
+Run it against a deployed stack with its domain:
+
+    python infra/compose/smoke_test.py --public cam.example.com
+
+In public mode it resolves each name through DNS and verifies every certificate, so it also
+proves that the three public certificates were issued and that DNS points at the server.
+
+Set CAMDASH_DEV_ACCESS_TOKEN to the stack's value to include the token-endpoint checks.
 """
 
+import argparse
 import http.client
 import json
 import os
@@ -20,22 +28,29 @@ import sys
 import time
 from urllib.parse import quote
 
-ADDRESS = "127.0.0.1"
+LOCAL_ADDRESS = "127.0.0.1"
 DOMAIN = os.environ.get("CAMDASH_DOMAIN", "localhost")
+# Public mode: resolve names through DNS and verify certificates. Set by --public.
+PUBLIC = False
 DEV_ACCESS_TOKEN = os.environ.get("CAMDASH_DEV_ACCESS_TOKEN", "")
 STUN_BINDING_REQUEST = b"\x00\x01\x00\x00\x21\x12\xa4\x42"
 STUN_BINDING_SUCCESS = b"\x01\x01"
 
 
+def _address(host: str) -> str:
+    return host if PUBLIC else LOCAL_ADDRESS
+
+
 def _tls_context() -> ssl.SSLContext:
     context = ssl.create_default_context()
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE  # local test CA only; see module docstring
+    if not PUBLIC:
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE  # local test CA only; see module docstring
     return context
 
 
 def _tls_socket(host: str) -> ssl.SSLSocket:
-    raw = socket.create_connection((ADDRESS, 443), timeout=5)
+    raw = socket.create_connection((_address(host), 443), timeout=10)
     return _tls_context().wrap_socket(raw, server_hostname=host)
 
 
@@ -55,7 +70,9 @@ def https_request(
     if bearer is not None:
         headers["Authorization"] = f"Bearer {bearer}"
 
-    connection = http.client.HTTPSConnection(ADDRESS, 443, timeout=5, context=_tls_context())
+    connection = http.client.HTTPSConnection(
+        _address(host), 443, timeout=10, context=_tls_context()
+    )
     connection.sock = _tls_socket(host)
     connection.request(method, path, body=body, headers=headers)
     response = connection.getresponse()
@@ -66,7 +83,7 @@ def https_request(
 
 
 def http_get(host: str, path: str) -> tuple[int, dict[str, str]]:
-    connection = http.client.HTTPConnection(ADDRESS, 80, timeout=5)
+    connection = http.client.HTTPConnection(_address(host), 80, timeout=10)
     connection.request("GET", path, headers={"Host": host})
     response = connection.getresponse()
     response.read()
@@ -164,6 +181,19 @@ CHECKS = [
 
 
 def main() -> int:
+    global DOMAIN, PUBLIC
+    parser = argparse.ArgumentParser(description="Smoke test for the camera-dashboard stack.")
+    parser.add_argument(
+        "--public",
+        metavar="DOMAIN",
+        help="test a deployed stack: resolve names through DNS and verify certificates",
+    )
+    args = parser.parse_args()
+    if args.public:
+        DOMAIN, PUBLIC = args.public, True
+    mode = "public, certificates verified" if PUBLIC else "local, certificates not verified"
+    print(f"Testing app.{DOMAIN}, livekit.{DOMAIN}, turn.{DOMAIN} ({mode})")
+
     failures = 0
     for name, check in CHECKS:
         # Caddy issues its local certificates on first start, so allow a short warm-up.

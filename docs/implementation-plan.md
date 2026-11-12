@@ -23,7 +23,7 @@ criteria pass on the listed devices; a green CI run alone does not close a phase
 
 | Needed | Before | Why |
 | --- | --- | --- |
-| A small EU VPS and a domain | Phase 1 | Carrier tests need a publicly reachable LiveKit with TURN on 443; Caddy needs public DNS for certificates. The same VPS later becomes production |
+| A small EU VPS and a domain | Phase 1 | Carrier tests need a publicly reachable LiveKit with TURN on 443; Caddy needs public DNS for certificates. The same VPS later becomes production. `infra/vps/README.md` gives the server choice and the setup steps |
 | SIM cards on two carriers (Latvian and UK) | Phase 1 | Carrier-grade NAT differs by network |
 | One iPhone and one Android phone; five phones for Phase 3 | Phase 1 | Every exit criterion runs on real devices |
 | Homelab machine running Docker | Phase 2 | Development stack |
