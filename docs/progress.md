@@ -10,6 +10,8 @@ Newest entry first. Each entry records what changed, what is decided, and where 
   schemas, generated TypeScript types and Pydantic models, shared fixtures, and a CI job
   that fails on stale generated code. Merged as pull request 3.
 - Added the session ID to the control envelope (Phase 0, task 9). Phase 0 is complete.
+- Drafted the Phase 1 server stack (task 1): compose file, API and Caddy images, and a
+  smoke test that also runs in CI. Tested locally; not yet run on a VPS.
 - Fixed the secret-scan job, which lacked permission to read pull request commits.
 - Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
   a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
@@ -36,8 +38,9 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 
 **Resume here**
 
-Phase 1, the walking skeleton in the browser. It needs the VPS and domain first; task 1
-(the minimal compose stack) can be drafted against the homelab while they are arranged.
+Phase 1, task 2: the API endpoint that mints LiveKit tokens, guarded by a dev-only access
+token. Tasks 2–5 can be built against the local stack. Task 6 (carrier measurements) and
+the four VPS checks in `infra/compose/README.md` need the VPS, a domain, and SIM cards.
 
 ## 2026-11-08 — Spec imported, plan written, repository live
 

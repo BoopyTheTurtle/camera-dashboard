@@ -1,0 +1,85 @@
+# Environment:
+#   CAMDASH_DOMAIN  base domain; serves app.<domain>, livekit.<domain>, turn.<domain>
+#   CAMDASH_TLS     "acme" (default: public certificates) or "internal" (local test CA)
+{
+	# Port 443 belongs to the layer4 router below. The HTTPS server listens on 8443 inside
+	# the container; clients still use 443.
+	https_port 8443
+
+	servers :8443 {
+		protocols h1 h2
+		# The layer4 router passes the client's address along with PROXY protocol.
+		listener_wrappers {
+			proxy_protocol {
+				allow 127.0.0.1/32
+			}
+			tls
+		}
+	}
+
+	layer4 {
+		:443 {
+			# TURN over TLS: terminate TLS here and hand LiveKit the plain TURN stream
+			# (livekit.yaml sets turn.external_tls).
+			@turn tls sni turn.{$CAMDASH_DOMAIN}
+			route @turn {
+				tls
+				proxy livekit:5349
+			}
+
+			# Everything else is HTTPS: pass it through untouched to the server on 8443.
+			route {
+				proxy {
+					proxy_protocol v2
+					upstream 127.0.0.1:8443
+				}
+			}
+		}
+	}
+}
+
+(tls_acme) {
+}
+
+(tls_internal) {
+	tls internal
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}
+
+# Dashboard and API.
+app.{$CAMDASH_DOMAIN} {
+	import tls_{$CAMDASH_TLS:acme}
+	import security_headers
+	encode zstd gzip
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv/dashboard
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# LiveKit signalling (WebSocket).
+livekit.{$CAMDASH_DOMAIN} {
+	import tls_{$CAMDASH_TLS:acme}
+	reverse_proxy livekit:7880
+}
+
+# No web content here. This block exists so Caddy obtains the certificate that the
+# layer4 router uses to terminate TURN over TLS.
+turn.{$CAMDASH_DOMAIN} {
+	import tls_{$CAMDASH_TLS:acme}
+	respond 404
+}
