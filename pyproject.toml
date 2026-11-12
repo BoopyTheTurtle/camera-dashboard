@@ -34,7 +34,8 @@ select = [
 known-first-party = ["camdash_api", "camdash_protocol"]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S101"]
+# Tests assert freely and use fixed fake credentials.
+"**/tests/**" = ["S101", "S105", "S106"]
 "**/smoke_test.py" = ["S101"]
 
 [tool.mypy]
