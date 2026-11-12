@@ -17,6 +17,9 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 - Built the browser camera page (Phase 1, task 3): it joins a room, encrypts with its own
   key, and publishes 720p simulcast video and audio. Playwright tests run it with a fake
   camera against the stack, locally and in CI.
+- Wrote the VPS setup scripts and runbook (`infra/vps/`): server hardening, deploy from a
+  committed version, generated secrets, and a public mode for the smoke test. Tested in a
+  container; not yet run on a real server.
 - Fixed the secret-scan job, which lacked permission to read pull request commits.
 - Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
   a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
@@ -39,7 +42,8 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 **Open**
 
 - The Claude Docs original of the spec predates the review: update it or retire it.
-- Phase 1 needs a VPS, a domain, and SIM cards on two carriers.
+- Phase 1 needs a VPS, a domain, and SIM cards on two carriers. Edgar rents the server and
+  sets DNS (`infra/vps/README.md`, steps 1–2); the scripts do the rest.
 
 **Resume here**
 

@@ -30,6 +30,7 @@ with `;`.
 | Run API | `uv run uvicorn camdash_api.main:app --reload` |
 | Run dashboard | `npm run dev -w apps/dashboard` |
 | Browser tests | `npm run e2e -w apps/dashboard` (needs the compose stack; see `apps/dashboard/README.md`) |
+| Set up or deploy to the VPS | see `infra/vps/README.md` |
 | Run the compose stack | see `infra/compose/README.md`; smoke test: `python infra/compose/smoke_test.py` |
 
 ## Architecture rules
