@@ -19,7 +19,13 @@ then parses the body. It rejects the message when the signature fails, when `sen
 differs from `signer`, when `v` is unsupported, or when `seq` is not above the last value
 seen from that sender. [ADR 0002](../../docs/adr/0002-e2ee-key-scheme.md) covers the keys.
 
-Per-type payload schemas (zoom, torch, focus, and the rest) arrive in Phase 4.
+Two additions are planned: a session ID in the envelope, so a command signed in one
+session fails in another (Phase 0, task 9), and per-type payload schemas for zoom, torch,
+focus, and the rest (Phase 4).
+
+Nothing in v1 imports the Python models: control messages pass between devices, and the
+server never reads them. They wait for the recorder bot
+([ADR 0007](../../docs/adr/0007-two-contracts.md)).
 
 ## Layout
 

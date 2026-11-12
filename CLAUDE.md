@@ -6,7 +6,7 @@ still applies; this file wins on conflicts.
 ## What this is
 
 Camera Sensor Dashboard: phones stream end-to-end encrypted video through LiveKit into a
-web dashboard. Read `docs/spec.md` for requirements (IDs F1–F10, N1–N6) and
+web dashboard. Read `docs/spec.md` for requirements (IDs F1–F11, N1–N7) and
 `docs/implementation-plan.md` for the phase currently in progress. Decisions live in
 `docs/adr/`. Start each session by reading the newest entry in `docs/progress.md`; its
 "Resume here" names the next task. When asked to log progress, add a dated entry at the
@@ -37,13 +37,19 @@ with `;`.
   dependencies pointing inward.
 - **No app imports another app.** Shared code goes in `packages/`.
 - **Contract first.** Control messages are defined in `packages/protocol` as JSON Schema;
-  never hand-write a type the schema generates.
+  the REST API's contract is FastAPI's OpenAPI schema, with a generated TypeScript client
+  (ADR 0007). Never hand-write a type a schema generates.
 - **The server never sees plaintext media or keys.** Any change that would let the API,
-  LiveKit, or the bucket read media, room keys, or recording keys breaks the core
+  LiveKit, or server storage read media, media keys, or recording keys breaks the core
   requirement. Stop and raise it instead.
+- **Trust the roster, not the server.** A device seals keys only to public keys on a
+  roster it has verified (ADR 0002). Never seal to a key just because the API returned it.
+- **Browser camera first.** Camera features land on the browser camera page before the
+  native app (ADR 0006).
 - **Crypto goes through libsodium** via `packages/crypto-ts` or the Python equivalent.
   No custom primitives.
 - **Spikes live in `spikes/`** and never merge into `apps/`, `packages/`, or `services/`.
+- **Dev-only shortcuts** carry a comment naming the phase that removes them.
 
 ## Conventions
 

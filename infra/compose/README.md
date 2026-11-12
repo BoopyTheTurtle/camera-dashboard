@@ -1,5 +1,7 @@
 # Compose
 
-Docker Compose stack: Postgres, LiveKit, Caddy, Garage, tusd, and the API. A base file plus `dev` (homelab) and `prod` (VPS) overlays.
+Docker Compose stack. Phase 1 starts it with LiveKit, Caddy, and the API on the VPS.
+Phase 2 adds Postgres and splits it into a base file plus `dev` (homelab) and `prod` (VPS)
+overlays. Phase 5 adds tusd, writing encrypted recordings to local disk.
 
-**Status:** placeholder. Built in Phase 2.
+**Status:** placeholder. First built in Phase 1.

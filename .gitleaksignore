@@ -1,0 +1,5 @@
+# False positives, one fingerprint per line: <commit>:<file>:<rule>:<line>.
+# Add an entry only after confirming the finding is not a secret.
+
+# The cipher name "XChaCha20-Poly1305" after the words "key wrapping" in a spec table.
+2c5d5ee9ce804e5c23cba843bd3bc3a02b9e1ab1:docs/spec.md:generic-api-key:70

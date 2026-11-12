@@ -13,11 +13,11 @@ The server routes and stores only ciphertext.
 | Path | Holds | Status |
 | --- | --- | --- |
 | `apps/api/` | FastAPI control plane: auth, pairing, sessions, tokens | Skeleton |
-| `apps/dashboard/` | React + Vite PWA for PC and phone | Skeleton |
-| `apps/camera/` | Expo React Native camera app | Placeholder |
-| `services/recorder/` | Optional Python recorder bot | Placeholder |
+| `apps/dashboard/` | React + Vite PWA for PC and phone, including the browser camera | Skeleton |
+| `apps/camera/` | Expo React Native camera app (Phase 6) | Placeholder |
+| `services/recorder/` | Optional Python recorder bot (after v1) | Placeholder |
 | `packages/protocol/` | Versioned control-message schemas and generated types | v1 envelope |
-| `packages/crypto-ts/` | Shared key wrapping and file encryption | Placeholder |
+| `packages/crypto-ts/` | Shared key wrapping, signing, and file encryption | Placeholder |
 | `infra/` | Compose, LiveKit, and Caddy config | Placeholder |
 | `docs/` | Spec, plan, ADRs | Current |
 

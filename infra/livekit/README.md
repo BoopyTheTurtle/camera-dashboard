@@ -1,5 +1,6 @@
 # LiveKit config
 
-`livekit.yaml` and TURN settings, including TURN over TLS on 443 for strict mobile networks.
+`livekit.yaml` and TURN settings. UDP is the primary media path; TURN over TLS on 443 is
+the fallback for strict mobile networks.
 
-**Status:** placeholder. First drafted for Spike S4; finalised in Phase 2.
+**Status:** placeholder. Built in Phase 1.
