@@ -13,7 +13,7 @@ The server routes and stores only ciphertext.
 | Path | Holds | Status |
 | --- | --- | --- |
 | `apps/api/` | FastAPI control plane: auth, pairing, sessions, tokens | Skeleton |
-| `apps/dashboard/` | React + Vite PWA for PC and phone, including the browser camera | Camera page works; grid is a placeholder |
+| `apps/dashboard/` | React + Vite PWA for PC and phone, including the browser camera | Camera and dashboard work end to end, with dev-only login |
 | `apps/camera/` | Expo React Native camera app (Phase 6) | Placeholder |
 | `services/recorder/` | Optional Python recorder bot (after v1) | Placeholder |
 | `packages/protocol/` | Versioned control-message schemas and generated types | v1 envelope |

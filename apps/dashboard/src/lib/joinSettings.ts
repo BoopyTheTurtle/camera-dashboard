@@ -32,13 +32,17 @@ export function buildJoinFragment(settings: JoinSettings): string {
 }
 
 /** Returns one message per problem; an empty list means the settings are usable. */
-export function validateJoinSettings(settings: JoinSettings, minPassphraseLength: number): string[] {
+export function validateJoinSettings(
+  settings: JoinSettings,
+  minPassphraseLength: number,
+  identityLabel = "Camera name",
+): string[] {
   const problems: string[] = [];
   if (!NAME_PATTERN.test(settings.room)) {
     problems.push("Room: use 1–64 letters, digits, hyphens, or underscores.");
   }
   if (!NAME_PATTERN.test(settings.identity)) {
-    problems.push("Camera name: use 1–64 letters, digits, hyphens, or underscores.");
+    problems.push(`${identityLabel}: use 1–64 letters, digits, hyphens, or underscores.`);
   }
   if (settings.accessToken.length === 0) {
     problems.push("Access token: required.");

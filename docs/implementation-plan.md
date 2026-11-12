@@ -71,9 +71,11 @@ marked dev-only in the code.
    task 5 shortcut. Browser tests confirm the server sees encrypted, simulcast tracks;
    proof that a viewer decrypts them comes with task 4.)*
 4. Dashboard: join the room, decrypt, show the grid, and focus one feed; subscribe to the
-   low layer in the grid and the full layer on focus.
+   low layer in the grid and the full layer on focus. *(Done. Browser tests show a viewer
+   with the right passphrase decoding video and one with the wrong passphrase decoding
+   none.)*
 5. **Shortcut:** every participant derives its key from a development passphrase and its
-   identity. Phase 3 replaces this with sealed per-camera keys.
+   identity. Phase 3 replaces this with sealed per-camera keys. *(Done, in tasks 3 and 4.)*
 6. Measure and report in `docs/field-tests/`:
    - glass-to-glass latency on the UDP path and on the TURN/TLS path, by filming a
      millisecond clock and photographing it beside the dashboard tile;
