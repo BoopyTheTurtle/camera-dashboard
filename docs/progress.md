@@ -14,6 +14,9 @@ Newest entry first. Each entry records what changed, what is decided, and where 
   smoke test that also runs in CI. Tested locally; not yet run on a VPS.
 - Added the dev-only token endpoint (Phase 1, task 2): `POST /dev/tokens` issues LiveKit
   join tokens with minimal grants per role, behind one shared access token.
+- Built the browser camera page (Phase 1, task 3): it joins a room, encrypts with its own
+  key, and publishes 720p simulcast video and audio. Playwright tests run it with a fake
+  camera against the stack, locally and in CI.
 - Fixed the secret-scan job, which lacked permission to read pull request commits.
 - Reviewed the whole design and wrote the outcome into the docs: a revised `docs/spec.md`,
   a reordered `docs/implementation-plan.md`, a rewritten ADR 0002, and new ADRs 0005–0007.
@@ -40,8 +43,9 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 
 **Resume here**
 
-Phase 1, task 3: the browser camera page, which publishes encrypted video and audio.
-Tasks 3–5 can be built against the local stack. Task 6 (carrier measurements) and
+Phase 1, task 4: the dashboard joins the room, derives each camera's key, decrypts, and
+shows the grid. It gives the first proof that encryption works end to end, and a viewer
+with the wrong passphrase must see nothing. Tasks 4–5 can be built against the local stack. Task 6 (carrier measurements) and
 the four VPS checks in `infra/compose/README.md` need the VPS, a domain, and SIM cards.
 
 ## 2026-11-08 — Spec imported, plan written, repository live

@@ -29,6 +29,7 @@ with `;`.
 | Regenerate protocol types | `npm run generate -w packages/protocol` (needs `uv sync` first) |
 | Run API | `uv run uvicorn camdash_api.main:app --reload` |
 | Run dashboard | `npm run dev -w apps/dashboard` |
+| Browser tests | `npm run e2e -w apps/dashboard` (needs the compose stack; see `apps/dashboard/README.md`) |
 | Run the compose stack | see `infra/compose/README.md`; smoke test: `python infra/compose/smoke_test.py` |
 
 ## Architecture rules
