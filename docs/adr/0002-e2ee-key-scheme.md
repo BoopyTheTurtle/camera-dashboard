@@ -1,8 +1,7 @@
 # 0002. End-to-end key scheme
 
-- **Status:** Proposed — rewritten 2026-11-12 after the design review; confirm before
-  Phase 2
-- **Date:** 2026-11-08
+- **Status:** Accepted
+- **Date:** 2026-11-08; rewritten after the design review and accepted 2026-11-12
 
 ## Context
 
@@ -76,8 +75,12 @@ Native. The server performs none of this cryptography.
 - Losing every device key and the recovery key loses every recording, by design. The
   restore procedure must be tested.
 
-## Open points to confirm
+## Left for Phase 2
 
-- The Ed25519 signing key pair per device, which the original spec did not list.
-- Where browsers keep private keys: IndexedDB, or non-extractable WebCrypto keys, which
+Acceptance covers the scheme above, including the Ed25519 signing key pair per device,
+which the original spec did not list. Two implementation choices remain, and each gets
+its own ADR when Phase 2 settles it:
+
+- how a device with no camera enrols;
+- where browsers keep private keys: IndexedDB, or non-extractable WebCrypto keys, which
   resist theft by injected script but restrict the choice of primitives.
