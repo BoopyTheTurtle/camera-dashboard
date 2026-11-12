@@ -22,10 +22,11 @@ with `;`.
 | Install Python | `uv sync --all-packages` |
 | Install Node | `npm install` |
 | Python lint | `uv run ruff check .` and `uv run ruff format --check .` |
-| Python types | `uv run mypy apps/api/src apps/api/tests` |
+| Python types | `uv run mypy` (paths set in root `pyproject.toml`) |
 | Python tests | `uv run pytest` (one test: `uv run pytest apps/api/tests/test_health.py::test_healthz_reports_ok_and_version`) |
 | TS lint, types, tests | `npm run check` |
 | One TS test file | `npm test -w apps/dashboard -- src/lib/grid.test.ts` |
+| Regenerate protocol types | `npm run generate -w packages/protocol` (needs `uv sync` first) |
 | Run API | `uv run uvicorn camdash_api.main:app --reload` |
 | Run dashboard | `npm run dev -w apps/dashboard` |
 
@@ -48,6 +49,8 @@ with `;`.
 
 - Python 3.12, mypy strict, ruff (config in root `pyproject.toml`).
 - TypeScript strict with `noUncheckedIndexedAccess`; ESLint flat config per package.
-- Conventional commits; one pull request per plan task; `main` is protected.
+- Conventional commits; one pull request per plan task. `main` has no branch protection
+  (GitHub Free, private repo), so never push to it directly: branch, open a PR, merge on
+  green CI.
 - Secrets stay out of git: `.env` locally (see `.env.example`), sops for deployment.
 - Prose in docs follows `C:\Users\Edgar\Claude\Writing\STYLE.md`.

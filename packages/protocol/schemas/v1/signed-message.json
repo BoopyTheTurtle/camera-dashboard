@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "signed-message.json",
+  "title": "SignedMessage",
+  "description": "Wire wrapper for every control message, protocol version 1. The signature covers the exact body bytes, so no JSON canonicalization is needed: verify sig over base64url-decoded body, then parse the body as a ControlEnvelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "signer", "body", "sig"],
+  "properties": {
+    "v": {
+      "description": "Protocol version. A receiver rejects versions it does not support.",
+      "const": 1
+    },
+    "signer": {
+      "description": "Device ID whose Ed25519 public key verifies sig.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "body": {
+      "description": "UTF-8 JSON of a ControlEnvelope, base64url-encoded without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 16384
+    },
+    "sig": {
+      "description": "Ed25519 signature (64 bytes) over the decoded body bytes, base64url-encoded without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  }
+}

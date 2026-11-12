@@ -50,7 +50,7 @@ Gather these before Phase 1. The spikes stall without them.
    to enable it.)*
 8. `packages/protocol`: JSON Schema for the version 1 control-message envelope, code
    generation to TypeScript and Python types, and a CI check that fails when generated
-   code is stale.
+   code is stale. *(Done.)*
 
 **Exit criteria:** a fresh clone runs `uv sync --all-packages` and `npm install`, then
 passes every check locally with one command per stack; a pull request shows green CI.

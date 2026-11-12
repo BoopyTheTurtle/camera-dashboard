@@ -1,9 +1,10 @@
 # Virtual uv workspace root: holds shared tooling config, not a package itself.
 [tool.uv.workspace]
-members = ["apps/api"]
+members = ["apps/api", "packages/protocol"]
 
 [dependency-groups]
 dev = [
+    "datamodel-code-generator>=0.95",
     "httpx2>=2.16",
     "mypy>=1.13",
     "pytest>=8.3",
@@ -13,6 +14,8 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# Generated models are owned by the generator; CI checks they are fresh instead.
+extend-exclude = ["packages/protocol/python/camdash_protocol/generated"]
 
 [tool.ruff.lint]
 select = [
@@ -28,7 +31,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["camdash_api"]
+known-first-party = ["camdash_api", "camdash_protocol"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101"]
@@ -37,7 +40,13 @@ known-first-party = ["camdash_api"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+files = [
+    "apps/api/src",
+    "apps/api/tests",
+    "packages/protocol/python",
+    "packages/protocol/tests",
+]
 
 [tool.pytest.ini_options]
-testpaths = ["apps/api/tests"]
+testpaths = ["apps/api/tests", "packages/protocol/tests"]
 addopts = "--import-mode=importlib"
