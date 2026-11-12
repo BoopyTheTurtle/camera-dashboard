@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "id": "not-a-uuid",
+  "seq": 1,
+  "sentAt": 1794142089000,
+  "sender": "viewer-pc-01",
+  "type": "camera.zoom",
+  "payload": {}
+}

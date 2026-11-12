@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "control-envelope.json",
+  "title": "ControlEnvelope",
+  "description": "One control-plane message between a viewer and a camera, protocol version 1. Travels serialized inside a SignedMessage body, over an E2EE LiveKit data channel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id", "seq", "sentAt", "sender", "type", "payload"],
+  "properties": {
+    "v": {
+      "description": "Protocol version. A receiver rejects versions it does not support.",
+      "const": 1
+    },
+    "id": {
+      "description": "Unique message ID; replies reference it in replyTo.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "seq": {
+      "description": "Per-sender sequence number, strictly increasing. Receivers reject any value at or below the last one seen from that sender (replay protection).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "sentAt": {
+      "description": "Sender's clock at send time, in milliseconds since the Unix epoch.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "sender": {
+      "description": "Device ID of the sender; must match the SignedMessage signer.",
+      "$ref": "#/$defs/DeviceId"
+    },
+    "recipient": {
+      "description": "Device ID of the intended receiver. Absent means every participant in the room.",
+      "$ref": "#/$defs/DeviceId"
+    },
+    "replyTo": {
+      "description": "ID of the message this one answers (acks and errors).",
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "description": "Dotted message type, such as camera.zoom or ack. Selects the payload schema; per-type payload schemas arrive in Phase 4.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$",
+      "maxLength": 64
+    },
+    "payload": {
+      "description": "Type-specific body.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "DeviceId": {
+      "description": "Opaque device identifier assigned at enrolment or pairing.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    }
+  }
+}

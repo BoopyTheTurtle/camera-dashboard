@@ -18,13 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.3.3
         with:
           enable-cache: true
       - run: uv sync --all-packages --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy apps/api/src apps/api/tests
+      - run: uv run mypy
       - run: uv run pytest
 
   typescript:
@@ -40,9 +40,37 @@ jobs:
       - run: npm run check
       - run: npm run build
 
+  protocol:
+    name: Protocol (generated code is fresh)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: uv sync --all-packages --locked
+      - run: npm ci
+      - run: npm run generate -w packages/protocol
+      - name: Fail if generated code differs from the schemas
+        run: |
+          git status --porcelain packages/protocol
+          test -z "$(git status --porcelain packages/protocol)" || {
+            echo "::error::Generated protocol code is stale. Run 'npm run generate -w packages/protocol' and commit the result."
+            git diff packages/protocol
+            exit 1
+          }
+
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
+    # On pull requests the action lists the PR's commits through the API.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:

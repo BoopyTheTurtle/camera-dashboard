@@ -22,8 +22,11 @@ second, Dart implementation of the same crypto, tested to match.
 
 ## Consequences
 
+- [ADR 0006](0006-browser-camera-first.md) moves this app behind the browser camera. The
+  choice of React Native stands; only the timing changed.
 - Expo's dev build (not Expo Go) is required, because LiveKit and camera control need
   native modules.
-- If Spike S1 shows that camera control fails while publishing, small native modules in
-  Swift and Kotlin fill the gap; Expo Modules make that a contained change.
+- If the native capture spike shows that camera control fails while publishing, small
+  native modules in Swift and Kotlin fill the gap; Expo Modules make that a contained
+  change.
 - iPhones need a paid Apple Developer account for dev builds and TestFlight.

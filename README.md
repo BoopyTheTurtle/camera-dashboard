@@ -13,11 +13,11 @@ The server routes and stores only ciphertext.
 | Path | Holds | Status |
 | --- | --- | --- |
 | `apps/api/` | FastAPI control plane: auth, pairing, sessions, tokens | Skeleton |
-| `apps/dashboard/` | React + Vite PWA for PC and phone | Skeleton |
-| `apps/camera/` | Expo React Native camera app | Placeholder |
-| `services/recorder/` | Optional Python recorder bot | Placeholder |
-| `packages/protocol/` | Versioned control-message schemas | Placeholder |
-| `packages/crypto-ts/` | Shared key wrapping and file encryption | Placeholder |
+| `apps/dashboard/` | React + Vite PWA for PC and phone, including the browser camera | Skeleton |
+| `apps/camera/` | Expo React Native camera app (Phase 6) | Placeholder |
+| `services/recorder/` | Optional Python recorder bot (after v1) | Placeholder |
+| `packages/protocol/` | Versioned control-message schemas and generated types | v1 envelope |
+| `packages/crypto-ts/` | Shared key wrapping, signing, and file encryption | Placeholder |
 | `infra/` | Compose, LiveKit, and Caddy config | Placeholder |
 | `docs/` | Spec, plan, ADRs | Current |
 
@@ -44,7 +44,7 @@ uvx pre-commit install
 Run the same checks CI runs:
 
 ```bash
-uv run ruff check . && uv run ruff format --check . && uv run mypy apps/api/src apps/api/tests && uv run pytest
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 ```
 
 ```bash
