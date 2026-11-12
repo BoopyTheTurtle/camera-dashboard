@@ -26,7 +26,9 @@ time. Control commands must resist forgery and replay.
 5. **Recordings.** Each file gets its own XChaCha20-Poly1305 key, wrapped to every team
    key and to an offline team recovery key.
 6. **Commands.** Viewers sign each control command with Ed25519 and attach a sequence
-   number; cameras reject bad signatures and replayed numbers.
+   number; cameras reject bad signatures and replayed numbers. The signature covers the
+   exact serialized bytes of the command, carried base64url-encoded in a `SignedMessage`
+   wrapper, so neither side needs JSON canonicalization (`packages/protocol`).
 
 All primitives come from libsodium (libsodium.js, PyNaCl, and native bindings).
 

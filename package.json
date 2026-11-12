@@ -2,7 +2,8 @@
   "name": "camera-dashboard",
   "private": true,
   "workspaces": [
-    "apps/dashboard"
+    "apps/dashboard",
+    "packages/protocol"
   ],
   "engines": {
     "node": ">=22"
