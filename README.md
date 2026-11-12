@@ -18,14 +18,14 @@ The server routes and stores only ciphertext.
 | `services/recorder/` | Optional Python recorder bot (after v1) | Placeholder |
 | `packages/protocol/` | Versioned control-message schemas and generated types | v1 envelope |
 | `packages/crypto-ts/` | Shared key wrapping, signing, and file encryption | Placeholder |
-| `infra/` | Compose, LiveKit, and Caddy config | Placeholder |
+| `infra/` | Compose stack: Caddy, LiveKit, and the API | Phase 1 draft, tested locally |
 | `docs/` | Spec, plan, ADRs | Current |
 
 ## Requirements
 
 - Python 3.12 and [uv](https://docs.astral.sh/uv/)
 - Node 24 (see `.nvmrc`) and npm
-- Docker, from Phase 2 onward
+- Docker, for the compose stack
 
 ## Setup and checks
 
@@ -60,6 +60,11 @@ uv run uvicorn camdash_api.main:app --reload
 ```bash
 npm run dev -w apps/dashboard
 ```
+
+## Run the whole stack
+
+[infra/compose/README.md](infra/compose/README.md) explains how to start Caddy, LiveKit, and
+the API together, locally or on the VPS, and how to smoke-test them.
 
 ## Contributing
 

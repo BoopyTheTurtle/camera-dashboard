@@ -61,7 +61,8 @@ This is production code, built thin, with two shortcuts that later phases remove
 marked dev-only in the code.
 
 1. `infra/`: a minimal compose stack on the VPS — LiveKit, Caddy, and the API — with
-   TURN over TLS on 443.
+   TURN over TLS on 443. *(Built and smoke-tested locally and in CI. Four checks await the
+   VPS; `infra/compose/README.md` lists them.)*
 2. API: one endpoint that mints LiveKit tokens. **Shortcut:** a static access token from
    the environment guards it; Phase 2 replaces it with accounts.
 3. Browser camera page: publish 720p30 video and audio with simulcast and adaptive

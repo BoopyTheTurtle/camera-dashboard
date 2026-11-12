@@ -1,0 +1,81 @@
+# Phase 1 stack: Caddy, LiveKit, and the API. Run from the repository root:
+#
+#   docker compose --env-file infra/compose/.env -f infra/compose/compose.yaml up -d --build
+#
+# Copy infra/compose/.env.example to infra/compose/.env first. Phase 2 adds Postgres and
+# splits this file into a base plus dev and prod overlays.
+
+name: camdash
+
+services:
+  caddy:
+    build:
+      context: ../..
+      dockerfile: infra/caddy/Dockerfile
+    restart: unless-stopped
+    environment:
+      CAMDASH_DOMAIN: ${CAMDASH_DOMAIN:?set CAMDASH_DOMAIN in infra/compose/.env}
+      CAMDASH_TLS: ${CAMDASH_TLS:-acme}
+    ports:
+      - "80:80/tcp" # ACME HTTP challenge and redirect to HTTPS
+      - "443:443/tcp" # HTTPS, WebSocket signalling, and TURN over TLS
+    volumes:
+      - caddy_data:/data # certificates; losing this volume means re-issuing them
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      # "key: secret" pair. Kept out of the config file so the file holds no secrets.
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?set LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET}"
+    configs:
+      - source: livekit
+        target: /etc/livekit.yaml
+    ports:
+      - "7882:7882/udp" # all WebRTC media, multiplexed on one UDP port
+      - "7881:7881/tcp" # WebRTC over TCP, when UDP is blocked but this port is open
+      - "3478:3478/udp" # TURN over UDP
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      CAMDASH_ENVIRONMENT: ${CAMDASH_ENVIRONMENT:-dev}
+
+configs:
+  # Inline because it needs the domain, and LiveKit's config file takes no variables.
+  livekit:
+    content: |
+      port: 7880
+      log_level: info
+      rtc:
+        # One UDP port for all media: simple to publish from a container and to open in a
+        # firewall, and ample for ten cameras. Switch to a port range with host networking
+        # if load tests show packet loss.
+        udp_port: 7882
+        tcp_port: 7881
+        # On a VPS, discover the public address by STUN. For a local test set
+        # CAMDASH_USE_EXTERNAL_IP=false and CAMDASH_NODE_IP to this machine's LAN address.
+        use_external_ip: ${CAMDASH_USE_EXTERNAL_IP:-true}
+        node_ip: "${CAMDASH_NODE_IP:-}"
+      turn:
+        enabled: true
+        domain: turn.${CAMDASH_DOMAIN}
+        udp_port: 3478
+        # LiveKit listens for plain TURN on 5349; Caddy terminates TLS on 443 and forwards
+        # here, so clients reach TURN on the one port strict networks leave open.
+        tls_port: 5349
+        external_tls: true
+
+volumes:
+  caddy_data:
+  caddy_config:
