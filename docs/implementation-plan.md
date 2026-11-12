@@ -67,7 +67,9 @@ marked dev-only in the code.
    the environment guards it; Phase 2 replaces it with accounts. *(Done: `POST
    /dev/tokens`, tested against a live LiveKit in the smoke test.)*
 3. Browser camera page: publish 720p30 video and audio with simulcast and adaptive
-   bitrate, encrypted with a per-participant key.
+   bitrate, encrypted with a per-participant key. *(Done, with the camera's half of the
+   task 5 shortcut. Browser tests confirm the server sees encrypted, simulcast tracks;
+   proof that a viewer decrypts them comes with task 4.)*
 4. Dashboard: join the room, decrypt, show the grid, and focus one feed; subscribe to the
    low layer in the grid and the full layer on focus.
 5. **Shortcut:** every participant derives its key from a development passphrase and its
