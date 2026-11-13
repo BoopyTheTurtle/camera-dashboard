@@ -1,6 +1,8 @@
 import type { RemoteAudioTrack, RemoteVideoTrack } from "livekit-client";
 import { useEffect, useRef } from "react";
 
+import { describeInbound, describePath, summarizeInbound, summarizePath } from "../media/stats";
+import { useStats } from "../media/useStats";
 import type { Feed, FeedStatus } from "./ViewerSession";
 
 const STATUS_TEXT: Record<FeedStatus, string> = {
@@ -13,13 +15,15 @@ const STATUS_TEXT: Record<FeedStatus, string> = {
 interface FeedTileProps {
   feed: Feed;
   focused: boolean;
+  /** Overlay live numbers for this feed: size, rates, buffer, and network path. */
+  showStats: boolean;
   videoTrack: RemoteVideoTrack | undefined;
   /** Present only for the focused feed; grid tiles are silent. */
   audioTrack: RemoteAudioTrack | undefined;
   onToggleFocus: () => void;
 }
 
-export function FeedTile({ feed, focused, videoTrack, audioTrack, onToggleFocus }: FeedTileProps) {
+export function FeedTile({ feed, focused, showStats, videoTrack, audioTrack, onToggleFocus }: FeedTileProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -44,6 +48,11 @@ export function FeedTile({ feed, focused, videoTrack, audioTrack, onToggleFocus 
 
   const message = STATUS_TEXT[feed.status];
 
+  const samples = useStats(videoTrack, showStats);
+  const statsLines = samples.current
+    ? [...describeInbound(summarizeInbound(samples.current, samples.previous)), describePath(summarizePath(samples.current))]
+    : ["measuring…"];
+
   return (
     <div
       ref={containerRef}
@@ -67,6 +76,15 @@ export function FeedTile({ feed, focused, videoTrack, audioTrack, onToggleFocus 
         <p role="status" style={{ position: "absolute", inset: 0, margin: 0, display: "grid", placeItems: "center", padding: 12, textAlign: "center" }}>
           {message}
         </p>
+      )}
+
+      {showStats && feed.status === "live" && (
+        <pre
+          data-testid="feed-stats"
+          style={{ position: "absolute", top: 0, left: 0, margin: 0, padding: "4px 8px", background: "rgba(0, 0, 0, 0.7)", font: "12px ui-monospace, Consolas, monospace" }}
+        >
+          {statsLines.join("\n")}
+        </pre>
       )}
 
       <div

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { JoinForm } from "./components/JoinForm";
+import { LatencyClock } from "./components/LatencyClock";
 import { gridColumns } from "./lib/grid";
 import { createE2EEWorker } from "./media/e2eeWorker";
 import { FeedTile } from "./viewer/FeedTile";
@@ -21,6 +22,8 @@ export function App() {
   // Held in state, not a ref: rendering reads each feed's tracks from the session.
   // Creating a session has no side effects; it opens nothing until start().
   const [session] = useState(() => new ViewerSession(createE2EEWorker, setState));
+  const [showStats, setShowStats] = useState(false);
+  const [showClock, setShowClock] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -37,6 +40,7 @@ export function App() {
       key={feed.identity}
       feed={feed}
       focused={focused}
+      showStats={showStats}
       videoTrack={session.videoTrack(feed.identity)}
       audioTrack={focused ? session.audioTrack(feed.identity) : undefined}
       onToggleFocus={() => session.focus(focused ? undefined : feed.identity)}
@@ -65,9 +69,18 @@ export function App() {
 
       {inRoom && (
         <>
-          <button type="button" onClick={() => void session.stop()} style={{ font: "inherit", padding: 8, marginBottom: 12 }}>
-            Leave
-          </button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+            <button type="button" onClick={() => void session.stop()} style={{ font: "inherit", padding: 8 }}>
+              Leave
+            </button>
+            <button type="button" aria-pressed={showStats} onClick={() => setShowStats(!showStats)} style={{ font: "inherit", padding: 8 }}>
+              {showStats ? "Hide stats" : "Show stats"}
+            </button>
+            <button type="button" aria-pressed={showClock} onClick={() => setShowClock(!showClock)} style={{ font: "inherit", padding: 8 }}>
+              {showClock ? "Hide clock" : "Show clock"}
+            </button>
+          </div>
+          {showClock && <LatencyClock />}
           {state.phase === "connected" && state.feeds.length === 0 && <p>No cameras are live in this room yet.</p>}
           {focusedFeed && <div style={{ marginBottom: 8 }}>{tile(focusedFeed, true)}</div>}
           <div

@@ -35,6 +35,36 @@ A tile reports one of four states:
 The dashboard takes the same four values as the camera, with a viewer's name in place of
 the camera's, and accepts the same link format: `/#room=field-1&id=edgar-pc&access=…&pass=…`.
 
+## Measuring a stream
+
+Both pages have a **Show stats** button. The numbers refresh every two seconds.
+
+On a dashboard tile:
+
+| Line | Reading it |
+| --- | --- |
+| `320×180 · 20 fps · 93 kbit/s · VP8` | What this viewer receives: frame size, frame rate, bitrate, codec |
+| `buffer 9 ms · decode 0.4 ms · loss 0.0 %` | Time frames wait before they are shown, time to decode one, and packets lost |
+| `path direct, UDP · round trip 2 ms` | How media reaches this device, and the round trip to the server |
+
+On the camera page:
+
+| Line | Reading it |
+| --- | --- |
+| `sending 1257 kbit/s · VP8 · encode 9.0 ms` | Total upload, codec, and time to encode one frame of the top layer |
+| `quality limited by: none` | The browser's own verdict: `none`, `bandwidth`, `cpu`, or `other` |
+| `layer f: 1280×720 · 20 fps · 931 kbit/s` | One line per simulcast layer being sent; layers nobody watches are absent |
+| `path direct, UDP · round trip 2 ms` | How media leaves this device, and the round trip to the server |
+
+The path line is the first thing to check when a stream lags. `direct, UDP` is the fast
+path. `direct, TCP` and `relayed (TURN over …)` are fallbacks that add delay, above all on
+a lossy mobile link.
+
+These numbers cover each device's own half of the trip. To measure the whole delay from
+lens to screen, press **Show clock** on the dashboard, point the camera at the clock, and
+take a screenshot. The clock on the page minus the clock inside the tile is the
+glass-to-glass delay.
+
 ## Browser camera
 
 The page joins a LiveKit room as a camera and publishes 720p video with three simulcast
@@ -66,8 +96,8 @@ verified devices, and the link with a pairing QR code.
 | --- | --- |
 | `src/camera/` | Camera page; `CameraSession.ts` holds the join-encrypt-publish sequence, free of React |
 | `src/viewer/` | Dashboard tiles; `ViewerSession.ts` holds the join-decrypt-subscribe logic, free of React |
-| `src/components/` | The join form both pages share |
-| `src/media/` | Per-participant key provider, the dev key derivation, and the E2EE worker |
+| `src/components/` | The join form both pages share, and the latency clock |
+| `src/media/` | Per-participant key provider, the dev key derivation, the E2EE worker, and stream statistics |
 | `src/api/` | Calls to the API (dev-only, hand-written until the generated client arrives) |
 | `src/lib/` | Pure helpers |
 | `e2e/` | Playwright tests against the compose stack |

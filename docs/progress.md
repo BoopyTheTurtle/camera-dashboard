@@ -16,6 +16,8 @@ Newest entry first. Each entry records what changed, what is decided, and where 
   Let's Encrypt certificates for all three names and a working TURN listener on 443.
 - Ran the first real-phone test: a Pixel 9a streamed encrypted video to the dashboard on
   Wi-Fi and on mobile data. Report: `docs/field-tests/2026-11-13-first-phone-test.md`.
+- Built the measuring tools for the next test: a stats readout on both pages and a
+  millisecond clock on the dashboard.
 
 **Decided**
 
@@ -41,10 +43,13 @@ Newest entry first. Each entry records what changed, what is decided, and where 
 
 **Resume here**
 
-Phase 1, task 6: measurements. First build the stats readout and the latency clock
-described at the end of the field-test report (a pull request may already be open for
-them). Then start the stack (`stack.sh up`), repeat the phone test with the readout on,
-and record numbers in a new report under `docs/field-tests/`. Phase 1 closes when its
+Phase 1, task 6: measurements. The stats readout and the latency clock are built; check
+that their pull request is merged, then deploy it (`infra/vps/deploy.sh
+camdash@169.58.75.98`, run by Edgar in Git Bash). Repeat the phone test with **Show
+stats** on at both ends and **Show clock** on the dashboard, and record the numbers in a
+new report under `docs/field-tests/`. Read the path line first: anything but `direct, UDP`
+explains the delay. Then read the camera's `quality limited by` line before changing any
+bitrate or codec. Phase 1 closes when its
 exit criteria in `docs/implementation-plan.md` pass: three phones across two carriers,
 measured delay under 1 s on the UDP path, and a packet capture showing only ciphertext.
 
