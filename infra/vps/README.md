@@ -9,8 +9,15 @@ How to take a fresh server from nothing to a running stack. Four scripts do the 
 | `init-env.sh` | the server, once | Writes the settings file with freshly generated secrets |
 | `stack.sh` | the server | Starts, stops, and inspects the stack |
 
-Run the PC-side commands in Git Bash, from the repository root. Replace `SERVER_IP` and
-`cam.example.com` with your own values.
+Run the PC-side commands in **Git Bash**, from the repository root. PowerShell will not
+do: it lacks `ssh-copy-id`, it cannot feed a script to `ssh` with `<`, and it cannot run
+`deploy.sh`. To turn a PowerShell window into Git Bash:
+
+```bash
+& "C:\Program Files\Git\bin\bash.exe" --login -i
+```
+
+Replace `SERVER_IP` and `cam.example.com` with your own values.
 
 ## 1. Rent the server
 
@@ -36,13 +43,23 @@ show none in stock. The fallback is the
 same 2 vCPUs and 4 GB on newer AMD hardware, listed at €16.99 a month in Helsinki. Pass
 over the Arm types (CAX): the stack is built and tested on x86 only.
 
-If you have no SSH key yet, create one first and set a passphrase when asked:
+If you have no SSH key yet, create one first. Press Enter at the question about where to
+save it, so it lands in the default place, then set a passphrase:
 
 ```bash
 ssh-keygen -t ed25519 -C "camera-dashboard"
 ```
 
-The public half is `~/.ssh/id_ed25519.pub`; paste its contents into the provider's form.
+Typing a name at that first question saves the key into the current folder instead, where
+SSH will not find it and git might. The public half of a correctly placed key is
+`~/.ssh/id_ed25519.pub`; paste its contents into the provider's form.
+
+Some providers, Contabo among them, hand out a root password and take no key at order
+time. Copy your key to the server yourself, typing that password once:
+
+```bash
+ssh-copy-id root@SERVER_IP
+```
 
 ## 2. Point the domain at it
 
@@ -55,11 +72,19 @@ Add three DNS records of type A, each pointing at the server's IPv4 address:
 | `turn.cam.example.com` | A | `SERVER_IP` |
 
 `cam.example.com` here is the stack's base domain. It can be a domain of its own or a
-subdomain of one you already hold. Wait until the names resolve before step 5, or the
+subdomain of one you already hold. Wait until all three names resolve before step 5, or the
 certificate requests fail:
 
 ```bash
 nslookup app.cam.example.com
+```
+
+A computer that looked a name up before the record existed remembers that it was missing,
+sometimes for an hour. If a name you just created fails to resolve on your PC while the
+others work, check it through a public resolver before doubting the record:
+
+```bash
+curl "https://dns.google/resolve?name=turn.cam.example.com&type=A"
 ```
 
 ## 3. Prepare the server
@@ -180,13 +205,15 @@ Tested in an Ubuntu 24.04 container, with `systemctl` stubbed out:
   to overwrite it;
 - the compose file validates against the generated settings.
 
-Not yet tested, because each needs a real server:
+Run for real on November 13, 2026, on a Contabo VPS: the bootstrap, the first deploy,
+`init-env.sh`, and the build and start of the stack all worked on their first use, and
+Caddy obtained public certificates for all three names.
 
-- the bootstrap on an actual VPS, including the SSH reload, the Docker service, and the
-  kernel settings, which a container cannot change;
-- building and starting the stack on the server;
-- public certificates, and the four checks listed in
-  [infra/compose/README.md](../compose/README.md).
+Not yet confirmed:
+
+- the `--disable-root-ssh` step on that server;
+- a reboot followed by the stack coming back by itself;
+- the last open check in [infra/compose/README.md](../compose/README.md), TURN relaying.
 
 Phase 8 adds what a long-lived production server needs beyond this: an intrusion-blocking
 agent, encrypted secrets, backups, and monitoring.
