@@ -99,6 +99,7 @@ export class CameraSession {
   }
 
   async stop(): Promise<void> {
+    if (!this.room && this.state.phase === "idle") return; // never started: nothing to stop
     await this.teardown();
     this.update({ phase: "stopped", encrypted: false, video: undefined });
   }

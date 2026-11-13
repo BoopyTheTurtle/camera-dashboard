@@ -62,7 +62,8 @@ nothing was measured.
 
 ## Next
 
-Measure before tuning. The dashboard and the camera page get a stats readout (resolution,
-frame rate, bitrate, what limits quality, and whether the media path is direct or
-relayed), and the dashboard gets a millisecond clock for measuring glass-to-glass delay as
-the plan describes. Then repeat this test and record numbers.
+Measure before tuning. The dashboard and the camera page now have a stats readout
+(resolution, frame rate, bitrate, what limits quality, and whether the media path is direct
+or relayed), and the dashboard has a millisecond clock for measuring glass-to-glass delay;
+`apps/dashboard/README.md` explains how to read them. Repeat this test with both and
+record numbers.
