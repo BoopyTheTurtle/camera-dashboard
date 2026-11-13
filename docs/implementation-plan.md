@@ -61,8 +61,8 @@ This is production code, built thin, with two shortcuts that later phases remove
 marked dev-only in the code.
 
 1. `infra/`: a minimal compose stack on the VPS — LiveKit, Caddy, and the API — with
-   TURN over TLS on 443. *(Built and smoke-tested locally and in CI. Four checks await the
-   VPS; `infra/compose/README.md` lists them.)*
+   TURN over TLS on 443. *(Done and running on the VPS since November 13, 2026. One check,
+   TURN relaying, remains; `infra/compose/README.md` lists it.)*
 2. API: one endpoint that mints LiveKit tokens. **Shortcut:** a static access token from
    the environment guards it; Phase 2 replaces it with accounts. *(Done: `POST
    /dev/tokens`, tested against a live LiveKit in the smoke test.)*

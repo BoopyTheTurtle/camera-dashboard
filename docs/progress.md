@@ -2,6 +2,52 @@
 
 Newest entry first. Each entry records what changed, what is decided, and where to resume.
 
+## 2026-11-13 — Stack live on a real server; first phone streams
+
+**Done**
+
+- Built the dashboard view (Phase 1, task 4). Tasks 1–5 of Phase 1 are merged.
+- Wrote and merged the VPS setup scripts and runbook (`infra/vps/`).
+- Deployed to a real server: a Contabo Cloud VPS (4 vCPUs, 8 GB, Ubuntu) at
+  `169.58.75.98`, under the domain `trolotoi.com` (registered at Hostinger). The
+  bootstrap, deploy, and settings scripts all ran there on their first real use.
+- Passed the public smoke test on five of six checks; the sixth (TURN) failed only
+  because the PC had cached the record's earlier absence. A direct check confirmed valid
+  Let's Encrypt certificates for all three names and a working TURN listener on 443.
+- Ran the first real-phone test: a Pixel 9a streamed encrypted video to the dashboard on
+  Wi-Fi and on mobile data. Report: `docs/field-tests/2026-11-13-first-phone-test.md`.
+
+**Decided**
+
+- Contabo, not Hetzner, hosts the server. Its live-video performance is unmeasured; the
+  scripts set up any Ubuntu server, so moving stays cheap.
+- Edgar runs the SSH commands himself in Git Bash, because his key has a passphrase.
+  Claude checks the server from outside with `smoke_test.py --public trolotoi.com`.
+- Measure before tuning: no bitrate, codec, or buffer changes until the stats readout
+  gives numbers.
+
+**Open**
+
+- Delay was about one second and quality middling, both judged by eye. The causes are
+  unknown.
+- Not confirmed: that root's SSH access was closed (`bootstrap.sh --disable-root-ssh`),
+  and that the stack was stopped after testing. Until Phase 2, the dev access token is the
+  stack's only lock.
+- Two stray SSH key pairs (`CameraDashboardKey`, `Dashboard_Access`) sit in the project
+  folder on Edgar's PC. Git ignores them locally; they should be deleted.
+- Untested: an iPhone with Safari, a stock Android phone, a second carrier, the TURN
+  relay, several cameras at once, and a packet capture on the server.
+- The Claude Docs original of the spec still predates the design review.
+
+**Resume here**
+
+Phase 1, task 6: measurements. First build the stats readout and the latency clock
+described at the end of the field-test report (a pull request may already be open for
+them). Then start the stack (`stack.sh up`), repeat the phone test with the readout on,
+and record numbers in a new report under `docs/field-tests/`. Phase 1 closes when its
+exit criteria in `docs/implementation-plan.md` pass: three phones across two carriers,
+measured delay under 1 s on the UDP path, and a packet capture showing only ciphertext.
+
 ## 2026-11-12 — Protocol package built; design review rewrites the plan
 
 **Done**
