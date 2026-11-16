@@ -34,6 +34,10 @@ recordings/
 *.webm
 *.mkv
 
+# Packet captures hold addresses and traffic; analyse them locally
+*.pcap
+*.pcapng
+
 # Spike scratch output
 spikes/**/output/
 
