@@ -2,6 +2,74 @@
 
 Newest entry first. Each entry records what changed, what is decided, and where to resume.
 
+## 2026-11-16 — Delay measured on Wi-Fi; capture shows only ciphertext
+
+**Done**
+
+- Deployed the stats readouts and the latency clock (commit `5f75f95`). The stack had
+  stopped answering before the deploy: ports 80 and 443 accepted connections and sent
+  nothing. The deploy brought it back, and the public smoke test now passes, TURN check
+  included.
+- Repeated the phone test with numbers. Report:
+  `docs/field-tests/2026-11-16-measured-phone-test.md`.
+- Found the cause of the first test's one-second delay. GrapheneOS's browser sets **WebRTC
+  IP handling policy** to its strictest value, which forces media onto TCP. With the
+  policy on **Default** the path is `direct, UDP`.
+- Measured the delay on Wi-Fi over UDP: 0.21 s in the grid and 0.27–0.30 s focused at
+  720p, with nothing limiting quality.
+- Tested 5G on a roaming SIM. The stream starved over UDP and over TCP: under 100 kbit/s
+  and a round trip of 150–1000 ms, though a speed test measured 33 Mbit/s up.
+- Captured 45 seconds of traffic on the server and wrote `infra/vps/capture_check.py` to
+  classify it. All 13,649 packets were STUN, DTLS, SRTP, SRTCP, or TLS. A viewer with a
+  wrong passphrase reported **Cannot decrypt**.
+- Merged pull requests 17 (the report) and 18 (the capture check, its README section, and
+  the capture results).
+- Stopped the stack after testing.
+
+**Decided**
+
+- A capture and a keyless viewer together meet the ciphertext criterion. A capture alone
+  shows only that the wire is encrypted, because SRTP hides media with or without the
+  end-to-end layer; the viewer with a wrong passphrase shows that the server forwards
+  nothing readable.
+- A roaming SIM does not count as a carrier for the exit criteria. Mobile-data results
+  wait for local SIMs.
+- Still no bitrate, codec, or buffer changes. Wi-Fi needs none, and the roaming result
+  has no known cause to tune against.
+
+**Open**
+
+- Why roaming 5G starves. Candidates, unranked: the route from the roaming network to the
+  server, the carrier's handling of real-time traffic, and the browser's bandwidth
+  estimate on a link whose latency quintuples under load.
+- Why the stack stopped answering between November 13 and the deploy. Nobody inspected
+  the containers before the deploy cleared it.
+- A browser that forbids UDP falls back to TCP with no notice. The camera page could warn
+  when its path is TCP.
+- The test phone stays on the strict WebRTC policy, its normal state, so it streams over
+  TCP until the policy is set to **Default**. Set it before any UDP measurement. A team
+  phone left on its defaults would behave the same way, which strengthens the case for
+  the warning above.
+- Not confirmed: that root's SSH access is closed (`bootstrap.sh --disable-root-ssh`).
+- The capture `session.pcap` sits in `C:\Users\Edgar\camdash-capture\`, outside the
+  repository; delete it. The two stray SSH key pairs are gone from the project folder.
+- Dependabot pull requests 14, 15, and 16 are open with green CI. Number 15 moves
+  `@types/node` from 24 to 26 and deserves a look before merging.
+- Untested: a local SIM, a second carrier, an iPhone with Safari, a stock Android phone,
+  desktop Firefox, the dashboard on a phone, the TURN relay, and several cameras at once.
+- The Claude Docs original of the spec still predates the design review.
+
+**Resume here**
+
+Phase 1, task 6 continues. Three of its measurements need no new hardware, so take them
+first: force one client through the TURN relay and measure its delay, which also closes
+the last open check in `infra/compose/README.md`; join as a viewer from desktop Firefox;
+and view the dashboard on a phone. Record each in a new report under `docs/field-tests/`.
+The rest waits for hardware: local SIMs on two carriers and two more phones, one of them
+an iPhone. Phase 1 closes when three phone browsers on mobile data across two carriers
+stream with measured delay under 1 s on the UDP path. The small code task of a TCP-path
+warning on the camera page can land at any time.
+
 ## 2026-11-13 — Stack live on a real server; first phone streams
 
 **Done**
