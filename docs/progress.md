@@ -24,6 +24,7 @@ Newest entry first. Each entry records what changed, what is decided, and where 
   wrong passphrase reported **Cannot decrypt**.
 - Merged pull requests 17 (the report) and 18 (the capture check, its README section, and
   the capture results).
+- Stopped the stack after testing.
 
 **Decided**
 
@@ -45,12 +46,13 @@ Newest entry first. Each entry records what changed, what is decided, and where 
   the containers before the deploy cleared it.
 - A browser that forbids UDP falls back to TCP with no notice. The camera page could warn
   when its path is TCP.
-- Not confirmed: that the stack was stopped after testing, that the phone's WebRTC policy
-  is back on **Default** after the evening's TCP test, and that root's SSH access is
-  closed (`bootstrap.sh --disable-root-ssh`).
+- The test phone stays on the strict WebRTC policy, its normal state, so it streams over
+  TCP until the policy is set to **Default**. Set it before any UDP measurement. A team
+  phone left on its defaults would behave the same way, which strengthens the case for
+  the warning above.
+- Not confirmed: that root's SSH access is closed (`bootstrap.sh --disable-root-ssh`).
 - The capture `session.pcap` sits in `C:\Users\Edgar\camdash-capture\`, outside the
-  repository, and the two stray SSH key pairs still sit in the project folder. Delete
-  all three.
+  repository; delete it. The two stray SSH key pairs are gone from the project folder.
 - Dependabot pull requests 14, 15, and 16 are open with green CI. Number 15 moves
   `@types/node` from 24 to 26 and deserves a look before merging.
 - Untested: a local SIM, a second carrier, an iPhone with Safari, a stock Android phone,
