@@ -7,7 +7,7 @@
 This test repeats the [first phone test](2026-11-13-first-phone-test.md) with numbers. It
 explains that test's one-second delay, measures the delay on Wi-Fi at a quarter of a
 second, and finds that the stream starves on a roaming 5G connection for a reason still
-unknown.
+unknown. A packet capture on the server then shows only ciphertext on the wire.
 
 ## Setup
 
@@ -78,6 +78,33 @@ delay.
 The two clean-start delays come from blurred photographs and are approximate. The TCP
 attempt ran in the evening, in another room, and is a single reading.
 
+## Packet capture on the server
+
+`tcpdump` captured 45 seconds on the server's public interface during a Wi-Fi session over
+UDP, with the tile focused; the viewer joined inside the window.
+[`capture_check.py`](../../infra/vps/capture_check.py) classified all 13,649 packets, and
+the server dropped none.
+
+| Traffic | Packets | Finding |
+| --- | --- | --- |
+| Media, UDP 7882 | 13,419 | 12,360 SRTP, 887 SRTCP, 154 STUN, 18 DTLS; none unrecognised |
+| HTTPS and signalling, TCP 443 | 214 | All TLS; both connections opened during the capture begin with a TLS handshake |
+| TURN, UDP 3478 | 16 | STUN only |
+| HTTP, TCP 80 | 0 | |
+| Media over TCP, 7881 | 0 | |
+
+The media bodies are encrypted, not merely compressed. Plain VP8 opens each packet with
+one of a handful of byte values; random data spreads over all 256. Each of the nine
+streams matches the random spread: the largest, 4,084 packets, shows 256 distinct first
+bytes, and the smallest, 162 packets, shows 125 where chance predicts 120.
+
+The only readable strings in the capture are the host names `livekit.trolotoi.com` and
+`app.trolotoi.com`, which a TLS handshake sends in the clear by design. No token,
+passphrase, or request text appears.
+
+A second dashboard tab, joined with a wrong passphrase during the same session, reported
+**Cannot decrypt**.
+
 ## What this settles
 
 - **The delay target holds on Wi-Fi.** Over UDP the delay measures 0.21–0.30 s against a
@@ -91,6 +118,11 @@ attempt ran in the evening, in another room, and is a single reading.
   the smallest one alive.
 - **The server's TURN listener passes the public smoke test,** which now passes in full
   apart from the join-token check, skipped for want of the access token on the PC.
+- **The wire carries only ciphertext and connection metadata.** This meets the capture
+  criterion for one phone on Wi-Fi. The capture alone cannot show that the server is
+  blind, because SRTP would hide the media from the wire without the end-to-end layer.
+  The wrong-passphrase viewer supplies that half: it receives what the server forwards
+  and decodes nothing.
 
 ## What it leaves open
 
@@ -115,7 +147,7 @@ attempt ran in the evening, in another room, and is a single reading.
 - An iPhone with Safari, and a stock Android phone with Chrome.
 - More than one camera, or a session longer than a few minutes.
 - A client forced onto the TURN relay.
-- A packet capture on the server.
+- A capture of a session over TCP or through the relay.
 
 ## Next
 

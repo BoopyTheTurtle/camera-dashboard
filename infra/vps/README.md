@@ -166,6 +166,47 @@ next start is quick.
 such as a local `.env`, never leave your PC, and the server needs no access to GitHub. The
 previous copy stays on the server as `/opt/camdash/app.old`.
 
+## Check a packet capture
+
+A capture taken on the server shows what an observer on the network sees. Take one during
+a live session and let `capture_check.py` classify every packet.
+
+1. Install `tcpdump` on the server, once:
+
+   ```bash
+   ssh camdash@SERVER_IP 'sudo apt-get install -y -q tcpdump'
+   ```
+
+2. Start a camera. Then capture 45 seconds, and join the dashboard while the capture runs,
+   so that it includes the connection setup:
+
+   ```bash
+   mkdir -p ~/camdash-capture
+   ssh camdash@SERVER_IP 'IF=$(ip route show default | awk "{print \$5; exit}"); sudo timeout 45 tcpdump -i "$IF" -U -w - "udp port 7882 or udp port 3478 or tcp port 7881 or tcp port 443 or tcp port 80"' > ~/camdash-capture/session.pcap
+   ```
+
+   The capture streams to your PC and leaves no file on the server.
+
+3. Analyse it:
+
+   ```bash
+   python infra/vps/capture_check.py ~/camdash-capture/session.pcap
+   ```
+
+A clean result reads as follows: every media packet is STUN, DTLS, SRTP, or SRTCP; each
+stream's count of distinct first bytes matches the count expected of random data; every
+connection on port 443 opens with a TLS handshake; and the only marker found is `livekit`,
+inside the host name that a TLS handshake sends in the clear.
+
+**The capture proves half the claim.** SRTP encrypts media between each device and the
+server whether or not the media is also encrypted end to end, so a clean capture shows
+only that nothing readable crosses the network. The proof that the server itself cannot
+read media is a viewer without the key: join the dashboard with a wrong passphrase, and
+the tile must report **Cannot decrypt**. Record both results together.
+
+Keep captures out of git; `.gitignore` excludes `*.pcap`. A capture holds the addresses of
+every device in the session.
+
 ## What the bootstrap changes
 
 | Area | Change |
