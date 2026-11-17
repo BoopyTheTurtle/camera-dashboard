@@ -68,8 +68,11 @@ requests there:
 $env:HTTPS = '1'; $env:CAMDASH_SERVER = 'https://<domain>'; npm run dev
 ```
 
-1. Open the dashboard on another device and join the room as a viewer, as in any field
-   test. Its latency clock measures the delay; this page cannot.
+1. Open the dashboard in a PC browser, join the room as a viewer with the same
+   passphrase, and open this camera at full size. **A run without this does not
+   count**: with no viewer LiveKit pauses the video entirely, and with the camera in
+   the grid it sends only the 180p layer, so the phone's encoder barely works. The
+   dashboard's latency clock also measures the delay; this page cannot.
 2. On the phone, open the `Network` address followed by `/stream.html`.
 3. Enter the room, a camera name, the access token, and the passphrase: the same values
    the product's camera page takes. The page keeps the two secrets only until the tab
@@ -77,6 +80,15 @@ $env:HTTPS = '1'; $env:CAMDASH_SERVER = 'https://<domain>'; npm run dev
 4. Choose the models and press **Start**. Leave the phone plugged in, screen on, tab in
    front, for the full 30 minutes.
 5. Press **Copy results as JSON** and paste the result into the field-test report.
+
+A run is valid when the **Top layer** column reads 1280×720 (720×1280 with the phone
+upright) and **kbit/s** sits near 2,000.
+
+Run one dev server at a time. Two servers started from this folder share a dependency
+cache and corrupt it for each other; the page then loads with a dead **Start** button.
+Vite moves a second server to the next port without saying much, so check the port it
+prints. If a second server is unavoidable, give it its own cache with
+`$env:VITE_CACHE_DIR = 'node_modules/.vite-2'`.
 
 Run each phone at least twice: once with both models **Off**, as the baseline, and once
 with models on. The difference between the two runs is the cost of inference; a stream

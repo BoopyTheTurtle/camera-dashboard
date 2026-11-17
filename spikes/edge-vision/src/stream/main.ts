@@ -111,8 +111,12 @@ function render() {
   const inferenceOn = run.config.pose !== "" || run.config.detector !== "";
   const v = judge(run.windows, inferenceOn);
   const pass = (ok: boolean | null) => (ok === null ? "  –  " : ok ? "PASS " : "FAIL ");
+  const unwatched = run.windows.slice(1).filter((w) => w.height === null).length;
   verdictBox.textContent = [
     `${v.windows} windows of ${WINDOW_SECONDS} s (${run.ended})`,
+    ...(unwatched > 0
+      ? [`INVALID for ${unwatched} windows: no video was sent, because no viewer was watching`]
+      : []),
     `${pass(v.held720p30Percent === null ? null : v.held720p30Percent >= 95)} stream at 720p, 27+ fps: ${show(v.held720p30Percent)}% of windows (needs 95)`,
     `${pass(v.minInferPerSecond === null ? null : v.minInferPerSecond >= 2)} inference: lowest ${show(v.minInferPerSecond)}/s, median ${show(v.medianInferPerSecond)}/s (needs 2)`,
     `${pass(v.cpuLimitedPercent === null ? null : v.cpuLimitedPercent <= 5)} limited by CPU: ${show(v.cpuLimitedPercent)}% of windows (allows 5)`,
@@ -196,6 +200,9 @@ async function execute() {
       (reason) => {
         lost = reason;
       },
+      (step) => {
+        statusLine.textContent = step;
+      },
     );
     video.srcObject = new MediaStream([publisher.track.mediaStreamTrack]);
     await video.play();
@@ -237,7 +244,13 @@ async function execute() {
         windowEnds += WINDOW_SECONDS * 1000;
         save();
         render();
-        statusLine.textContent = `Streaming, encrypted. ${clock(Math.round((deadline - performance.now()) / 1000))} left.`;
+        const left = `${clock(Math.round((deadline - performance.now()) / 1000))} left.`;
+        // With no viewer, LiveKit's dynacast pauses every layer: the encoder idles
+        // and the run measures nothing about the stream.
+        statusLine.textContent =
+          run.windows.at(-1)?.height == null
+            ? `NOBODY IS WATCHING, so the phone sends no video and this run does not count. Join this room on the dashboard and open this camera full size. ${left}`
+            : `Streaming, encrypted. ${left}`;
       }
       // Hold the target rate; when inference overruns, yield once and go again.
       await sleep(Math.max(0, interval - (performance.now() - tick)));
@@ -286,5 +299,14 @@ copyButton.addEventListener("click", () => {
   })();
 });
 
+// A phone has no console to read, so any stray error goes to the status line.
+window.addEventListener("error", (event) => {
+  statusLine.textContent = `Page error: ${event.message}`;
+});
+window.addEventListener("unhandledrejection", (event) => {
+  statusLine.textContent = `Page error: ${String(event.reason)}`;
+});
+
 restoreForm();
 restoreRun();
+statusLine.textContent ||= "Ready.";

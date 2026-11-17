@@ -43,6 +43,10 @@ const stack = process.env.CAMDASH_SERVER;
 const proxy = stack ? { "/api": { target: stack, changeOrigin: true } } : undefined;
 
 export default defineConfig({
+  // Two dev servers sharing one dependency cache corrupt it for each other
+  // (the browser then gets "504 Outdated Optimize Dep" and the page goes dead).
+  // A second server sets VITE_CACHE_DIR to keep its own.
+  cacheDir: process.env.VITE_CACHE_DIR ?? "node_modules/.vite",
   plugins: [rawOrtRuntime, ...(https ? [basicSsl()] : [])],
   server: { host: https, port: 5199, headers: isolation, proxy },
   preview: { host: https, port: 5199, headers: isolation, proxy },

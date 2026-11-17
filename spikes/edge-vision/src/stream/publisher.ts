@@ -80,12 +80,24 @@ export interface Publisher {
   stop(): Promise<void>;
 }
 
+/** Fails a step that hangs, naming it, instead of leaving the page silent. */
+function within<T>(seconds: number, step: string, work: Promise<T>): Promise<T> {
+  return Promise.race([
+    work,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`Timed out after ${seconds} s: ${step}.`)), seconds * 1000),
+    ),
+  ]);
+}
+
 export async function startPublisher(
   settings: JoinSettings,
   onLost: (reason: string) => void,
+  onStep: (step: string) => void = () => {},
 ): Promise<Publisher> {
   if (!isE2EESupported()) throw new Error("This browser cannot encrypt video.");
-  const join = await requestJoinToken(settings);
+  onStep("Asking the server for a join token…");
+  const join = await within(15, "asking the server for a join token", requestJoinToken(settings));
 
   const keyProvider = new ParticipantKeyProvider();
   const room = new Room({
@@ -106,9 +118,12 @@ export async function startPublisher(
       await deriveDevMediaKey(settings.passphrase, settings.identity),
     );
     await room.setE2EEEnabled(true);
-    await room.connect(join.url, join.token);
-    await room.localParticipant.setCameraEnabled(true);
-    await room.localParticipant.setMicrophoneEnabled(true);
+    onStep(`Connecting to ${join.url}…`);
+    await within(30, `connecting to ${join.url}`, room.connect(join.url, join.token));
+    onStep("Starting the camera. Allow it if the browser asks…");
+    await within(60, "starting the camera", room.localParticipant.setCameraEnabled(true));
+    onStep("Starting the microphone. Allow it if the browser asks…");
+    await within(60, "starting the microphone", room.localParticipant.setMicrophoneEnabled(true));
 
     const publications = [...room.localParticipant.trackPublications.values()];
     if (!room.localParticipant.isE2EEEnabled || !publications.every((p) => p.isEncrypted)) {
