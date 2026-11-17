@@ -21,6 +21,12 @@ label {
   display: block;
   margin: 0.5rem 0;
 }
+label input:not([type="checkbox"]),
+label select {
+  display: block;
+  margin-top: 0.15rem;
+  max-width: 100%;
+}
 select,
 input,
 button {

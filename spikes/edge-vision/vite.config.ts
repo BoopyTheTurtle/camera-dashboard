@@ -36,9 +36,23 @@ const rawOrtRuntime: Plugin = {
   },
 };
 
+// CAMDASH_SERVER names the stack the under-load page streams to, for example
+// https://example.com. The dev server forwards /api there, so the page asks its
+// own origin for a join token and the stack needs no CORS change.
+const stack = process.env.CAMDASH_SERVER;
+const proxy = stack ? { "/api": { target: stack, changeOrigin: true } } : undefined;
+
 export default defineConfig({
   plugins: [rawOrtRuntime, ...(https ? [basicSsl()] : [])],
-  server: { host: https, port: 5199, headers: isolation },
-  preview: { host: https, port: 5199, headers: isolation },
+  server: { host: https, port: 5199, headers: isolation, proxy },
+  preview: { host: https, port: 5199, headers: isolation, proxy },
+  build: {
+    rollupOptions: {
+      input: {
+        benchmark: join(import.meta.dirname, "index.html"),
+        stream: join(import.meta.dirname, "stream.html"),
+      },
+    },
+  },
   optimizeDeps: { exclude: ["onnxruntime-web"] },
 });
