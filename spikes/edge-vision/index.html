@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edge vision benchmark</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <h1>Edge vision benchmark</h1>
+    <p class="note">
+      Spike, study step 1: how fast does each model run on this device, with no stream?
+    </p>
+
+    <section>
+      <h2>Device</h2>
+      <pre id="env">…</pre>
+    </section>
+
+    <section>
+      <h2>Run</h2>
+      <label>
+        Input
+        <select id="source">
+          <option value="camera">Rear camera, 720p</option>
+          <option value="synthetic">Synthetic pattern (no camera)</option>
+        </select>
+      </label>
+      <label>
+        Seconds per candidate
+        <input id="seconds" type="number" min="2" max="600" value="20" />
+      </label>
+      <fieldset id="candidates"><legend>Candidates</legend></fieldset>
+      <button id="start">Start</button>
+      <button id="stop" disabled>Stop</button>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Results</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Backend</th>
+              <th>Load ms</th>
+              <th>Median ms</th>
+              <th>p90 ms</th>
+              <th>Per second</th>
+              <th>Runs</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <button id="copy">Copy results as JSON</button>
+    </section>
+
+    <video id="video" playsinline muted></video>
+    <canvas id="synthetic" width="1280" height="720"></canvas>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

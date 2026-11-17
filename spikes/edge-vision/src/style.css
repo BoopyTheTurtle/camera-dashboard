@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+body {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1rem;
+}
+h1 {
+  font-size: 1.3rem;
+}
+h2 {
+  font-size: 1.05rem;
+  margin-top: 1.5rem;
+}
+.note {
+  opacity: 0.75;
+}
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+select,
+input,
+button {
+  font: inherit;
+  padding: 0.35rem 0.6rem;
+}
+fieldset {
+  margin: 0.75rem 0;
+}
+fieldset label {
+  margin: 0.2rem 0;
+}
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.85rem;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.75rem;
+}
+th,
+td {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  padding: 0.3rem 0.55rem;
+  text-align: right;
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child,
+td:last-child,
+th:last-child {
+  text-align: left;
+}
+td:last-child {
+  white-space: normal;
+  min-width: 12rem;
+}
+video,
+#synthetic {
+  width: 160px;
+  margin-top: 1rem;
+  background: #000;
+}
+[hidden] {
+  display: none;
+}
