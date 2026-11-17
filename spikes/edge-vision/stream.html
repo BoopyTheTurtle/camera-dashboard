@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edge vision under load</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <h1>Edge vision under load</h1>
+    <p class="note">
+      Spike, study step 2: does the encrypted stream hold 720p30 while models run on the same phone?
+      <a href="/">Step 1 benchmark</a>
+    </p>
+
+    <section>
+      <h2>Stream</h2>
+      <label>Room <input id="room" autocomplete="off" autocapitalize="off" /></label>
+      <label>Camera name <input id="identity" autocomplete="off" autocapitalize="off" /></label>
+      <label>Access token <input id="accessToken" type="password" autocomplete="off" /></label>
+      <label>Passphrase <input id="passphrase" type="password" autocomplete="off" /></label>
+    </section>
+
+    <section>
+      <h2>Models</h2>
+      <label>
+        Pose (BlazePose Lite)
+        <select id="pose">
+          <option value="mp-pose-lite-gpu">WebGL</option>
+          <option value="mp-pose-lite-cpu">WASM</option>
+          <option value="">Off</option>
+        </select>
+      </label>
+      <label>
+        Object detector (EfficientDet-Lite0)
+        <select id="detector">
+          <option value="">Off</option>
+          <option value="mp-effdet0-gpu">WebGL</option>
+          <option value="mp-effdet0-cpu">WASM</option>
+        </select>
+      </label>
+      <label>
+        Inferences per second, shared between the models
+        <select id="rate">
+          <option>2</option>
+          <option selected>5</option>
+          <option>10</option>
+        </select>
+      </label>
+      <label>Minutes <input id="minutes" type="number" min="1" max="120" value="30" /></label>
+      <button id="start">Start</button>
+      <button id="stop" disabled>Stop</button>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Verdict so far</h2>
+      <pre id="verdict">No run yet.</pre>
+      <h2>Last minute</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Top layer</th>
+              <th>fps</th>
+              <th>kbit/s</th>
+              <th>Encode ms</th>
+              <th>Limited by</th>
+              <th>RTT ms</th>
+              <th>Infer /s</th>
+              <th>Infer ms</th>
+            </tr>
+          </thead>
+          <tbody id="windows"></tbody>
+        </table>
+      </div>
+      <button id="copy">Copy results as JSON</button>
+    </section>
+
+    <video id="video" playsinline muted></video>
+    <script type="module" src="/src/stream/main.ts"></script>
+  </body>
+</html>
