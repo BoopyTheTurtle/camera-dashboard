@@ -1,0 +1,22 @@
+[
+  {
+    "file": "pose_landmarker_lite.task",
+    "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task",
+    "licence": "Apache-2.0"
+  },
+  {
+    "file": "efficientdet_lite0_int8.tflite",
+    "url": "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite",
+    "licence": "Apache-2.0"
+  },
+  {
+    "file": "yolox_nano.onnx",
+    "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx",
+    "licence": "Apache-2.0"
+  },
+  {
+    "file": "yolox_tiny.onnx",
+    "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
+    "licence": "Apache-2.0"
+  }
+]

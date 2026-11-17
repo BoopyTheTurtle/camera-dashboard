@@ -1,0 +1,3 @@
+# Downloaded weights and copied runtime binaries; `npm run setup` recreates them
+public/models/
+public/vendor/

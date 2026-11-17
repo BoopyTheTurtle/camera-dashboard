@@ -1,0 +1,18 @@
+{
+  "device": "Pixel 9a, GrapheneOS, its Chromium browser, JavaScript JIT enabled for the site (jitProbeMs 106 on, 799 off). WASM rows only",
+  "takenAt": "2026-11-17T14:27:19.342Z",
+  "source": "camera",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "cores": 8,
+    "crossOriginIsolated": true,
+    "webgpu": "API present, no adapter",
+    "webgl2": true,
+    "jitProbeMs": 106
+  },
+  "results": [
+    { "id": "mp-pose-lite-cpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WASM", "loadMs": 1348.3, "medianMs": 62.4, "p90Ms": 69.4, "perSecond": 16, "runs": 319, "note": "" },
+    { "id": "mp-effdet0-cpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WASM", "loadMs": 871.7, "medianMs": 96.4, "p90Ms": 122.4, "perSecond": 10.4, "runs": 190, "note": "" },
+    { "id": "ort-yolox-nano-wasm", "label": "YOLOX-Nano 416 (ONNX Runtime)", "backend": "WASM", "loadMs": 3016.8, "medianMs": 95.6, "p90Ms": 163.2, "perSecond": 10.5, "runs": 174, "note": "" }
+  ]
+}

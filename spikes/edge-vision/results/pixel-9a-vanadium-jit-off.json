@@ -1,0 +1,20 @@
+{
+  "device": "Pixel 9a, GrapheneOS, its Chromium browser. JIT not in effect: the tester had enabled it, but the WASM timings are 35 times slower than the confirmed JIT-on run, so the setting had not applied to this page load",
+  "takenAt": "2026-11-17T13:53:54.253Z",
+  "source": "camera",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "cores": 8,
+    "crossOriginIsolated": true,
+    "webgpu": "API present, no adapter",
+    "webgl2": true
+  },
+  "results": [
+    { "id": "mp-pose-lite-gpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WebGL", "loadMs": 1470.6, "medianMs": 38.7, "p90Ms": 65.7, "perSecond": 25.8, "runs": 415, "note": "" },
+    { "id": "mp-pose-lite-cpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WASM", "loadMs": 1416.2, "medianMs": 2227.6, "p90Ms": 2972.2, "perSecond": 0.4, "runs": 9, "note": "" },
+    { "id": "mp-effdet0-gpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WebGL", "loadMs": 1330, "medianMs": 314.3, "p90Ms": 327.3, "perSecond": 3.2, "runs": 65, "note": "" },
+    { "id": "mp-effdet0-cpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WASM", "loadMs": 1464.7, "medianMs": 3513.6, "p90Ms": 3519.1, "perSecond": 0.3, "runs": 6, "note": "" },
+    { "id": "ort-yolox-nano-webgpu", "label": "YOLOX-Nano 416 (ONNX Runtime)", "backend": "WebGPU", "loadMs": null, "medianMs": null, "p90Ms": null, "perSecond": null, "runs": 0, "note": "no available backend found. ERR: [webgpu] Error: Failed to get GPU adapter. You may need to enable flag \"--enable-unsafe-webgpu\" if you are using Chrome." },
+    { "id": "ort-yolox-nano-wasm", "label": "YOLOX-Nano 416 (ONNX Runtime)", "backend": "WASM", "loadMs": 2091.6, "medianMs": 1105.6, "p90Ms": 1157.8, "perSecond": 0.9, "runs": 18, "note": "" }
+  ]
+}

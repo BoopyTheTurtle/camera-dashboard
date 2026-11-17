@@ -1,0 +1,23 @@
+{
+  "device": "Xiaomi Poco F1, Chrome 157, on Wi-Fi",
+  "takenAt": "2026-11-17T15:32:12.511Z",
+  "source": "camera",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36",
+    "cores": 8,
+    "crossOriginIsolated": true,
+    "webgpu": "API present, no adapter",
+    "webgl2": true,
+    "jitProbeMs": 187
+  },
+  "results": [
+    { "id": "mp-pose-lite-gpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WebGL", "loadMs": 1314.8, "medianMs": 86.2, "p90Ms": 94.8, "perSecond": 11.6, "runs": 248, "note": "last tenth 1.78x slower than first" },
+    { "id": "mp-pose-lite-cpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WASM", "loadMs": 962.1, "medianMs": 225.3, "p90Ms": 233.3, "perSecond": 4.4, "runs": 88, "note": "" },
+    { "id": "mp-effdet0-gpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WebGL", "loadMs": 960.4, "medianMs": 128.6, "p90Ms": 144, "perSecond": 7.8, "runs": 149, "note": "" },
+    { "id": "mp-effdet0-cpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WASM", "loadMs": 841.3, "medianMs": 357, "p90Ms": 367.1, "perSecond": 2.8, "runs": 56, "note": "" },
+    { "id": "ort-yolox-nano-webgpu", "label": "YOLOX-Nano 416 (ONNX Runtime)", "backend": "WebGPU", "loadMs": null, "medianMs": null, "p90Ms": null, "perSecond": null, "runs": 0, "note": "no available backend found. ERR: [webgpu] Error: Failed to get GPU adapter. You may need to enable flag \"--enable-unsafe-webgpu\" if you are using Chrome." },
+    { "id": "ort-yolox-nano-wasm", "label": "YOLOX-Nano 416 (ONNX Runtime)", "backend": "WASM", "loadMs": 2160.1, "medianMs": 466.4, "p90Ms": 561.2, "perSecond": 2.1, "runs": 41, "note": "" },
+    { "id": "ort-yolox-tiny-webgpu", "label": "YOLOX-Tiny 416 (ONNX Runtime)", "backend": "WebGPU", "loadMs": null, "medianMs": null, "p90Ms": null, "perSecond": null, "runs": 0, "note": "no available backend found. ERR: [webgpu] Error: Failed to get GPU adapter. You may need to enable flag \"--enable-unsafe-webgpu\" if you are using Chrome." },
+    { "id": "ort-yolox-tiny-wasm", "label": "YOLOX-Tiny 416 (ONNX Runtime)", "backend": "WASM", "loadMs": 959.9, "medianMs": 1718.7, "p90Ms": 1858.1, "perSecond": 0.6, "runs": 12, "note": "" }
+  ]
+}

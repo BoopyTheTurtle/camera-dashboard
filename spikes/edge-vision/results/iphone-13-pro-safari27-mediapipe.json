@@ -1,0 +1,19 @@
+{
+  "device": "iPhone 13 Pro, iOS 18.7, Safari 27.0.1. MediaPipe rows only; the ONNX Runtime rows reloaded the page",
+  "takenAt": "2026-11-17T15:07:49.749Z",
+  "source": "camera",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/15E148 Safari/604.1",
+    "cores": 4,
+    "crossOriginIsolated": true,
+    "webgpu": "available (apple apple)",
+    "webgl2": true,
+    "jitProbeMs": 254
+  },
+  "results": [
+    { "id": "mp-pose-lite-gpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WebGL", "loadMs": 816.2, "medianMs": 26.7, "p90Ms": 44.1, "perSecond": 37.4, "runs": 416, "note": "last tenth 1.26x slower than first" },
+    { "id": "mp-pose-lite-cpu", "label": "BlazePose Lite (MediaPipe)", "backend": "WASM", "loadMs": 733, "medianMs": 29.2, "p90Ms": 55.5, "perSecond": 34.3, "runs": 314, "note": "" },
+    { "id": "mp-effdet0-gpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WebGL", "loadMs": 629.3, "medianMs": 55.1, "p90Ms": 64, "perSecond": 18.1, "runs": 268, "note": "" },
+    { "id": "mp-effdet0-cpu", "label": "EfficientDet-Lite0 int8 (MediaPipe)", "backend": "WASM", "loadMs": 613.4, "medianMs": 119.4, "p90Ms": 120.4, "perSecond": 8.4, "runs": 135, "note": "" }
+  ]
+}
