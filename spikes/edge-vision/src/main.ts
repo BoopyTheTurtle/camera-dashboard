@@ -29,6 +29,16 @@ interface Environment {
   crossOriginIsolated: boolean;
   webgpu: string;
   webgl2: boolean;
+  /** Time for a fixed arithmetic loop: tens of ms with JIT, many times that without. */
+  jitProbeMs: number;
+}
+
+function jitProbe(): number {
+  const start = performance.now();
+  let sum = 0;
+  for (let i = 0; i < 30_000_000; i++) sum = (sum + i * (i & 7)) % 1_000_003;
+  // Use the result so the loop cannot be discarded.
+  return Math.round(performance.now() - start) + (sum < 0 ? 1 : 0);
 }
 
 async function describeEnvironment(): Promise<Environment> {
@@ -53,6 +63,7 @@ async function describeEnvironment(): Promise<Environment> {
     crossOriginIsolated: self.crossOriginIsolated,
     webgpu,
     webgl2: document.createElement("canvas").getContext("webgl2") !== null,
+    jitProbeMs: jitProbe(),
   };
 }
 
@@ -138,6 +149,50 @@ let stopRequested = false;
 let results: Result[] = [];
 let lastSource = "";
 
+// Phones kill a tab that uses too much memory and reload it, which wipes the
+// run. Progress is saved after every candidate so the reload can say what
+// finished and which candidate was running when the tab died.
+const SAVED_RUN = "edge-vision-run";
+
+function saveRun(running: string | null) {
+  try {
+    localStorage.setItem(SAVED_RUN, JSON.stringify({ source: lastSource, results, running }));
+  } catch {
+    // Storage can be refused (private browsing); the run itself is unaffected.
+  }
+}
+
+function restoreRun() {
+  try {
+    const saved = localStorage.getItem(SAVED_RUN);
+    if (!saved) return;
+    const run = JSON.parse(saved) as { source: string; results: Result[]; running: string | null };
+    lastSource = run.source;
+    results = run.results;
+    results.forEach(addRow);
+    if (run.running) {
+      const crashed: Result = {
+        id: "reloaded",
+        label: run.running,
+        backend: "",
+        loadMs: null,
+        medianMs: null,
+        p90Ms: null,
+        perSecond: null,
+        runs: 0,
+        note: "the browser reloaded the page during this candidate",
+      };
+      results.push(crashed);
+      addRow(crashed);
+      statusLine.textContent = `The page reloaded while running ${run.running}. Rows above it finished first.`;
+      saveRun(null);
+    }
+  } catch {
+    // A corrupt record is not worth failing the page over.
+  }
+}
+restoreRun();
+
 startButton.addEventListener("click", () => {
   void (async () => {
     const chosen = new Set(
@@ -157,9 +212,11 @@ startButton.addEventListener("click", () => {
       for (const [index, candidate] of queue.entries()) {
         if (stopRequested) break;
         statusLine.textContent = `Running ${index + 1} of ${queue.length}: ${candidate.label} on ${candidate.backend}`;
+        saveRun(`${candidate.label} · ${candidate.backend}`);
         const result = await runCandidate(candidate, frame, seconds, () => stopRequested);
         results.push(result);
         addRow(result);
+        saveRun(null);
       }
       statusLine.textContent = stopRequested ? "Stopped." : "Done.";
     } catch (error) {
