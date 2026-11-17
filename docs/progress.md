@@ -2,6 +2,84 @@
 
 Newest entry first. Each entry records what changed, what is decided, and where to resume.
 
+## 2026-11-17 — Edge vision: a spec, three phones benchmarked, a first stream under load
+
+A side study began today: can a camera phone run hazard-detection models on its own
+frames while it streams? Phase 1 itself did not move.
+
+**Done**
+
+- Drafted the feasibility spec, `docs/edge-vision-spec.md` (pull request 20). It covers
+  falls, fire and smoke, intrusion, and weapons, detected in the browser camera page, and
+  it confines all study code to `spikes/edge-vision/` so that deleting the folder and
+  the spec removes the study.
+- Built the benchmark page, study step 1 (pull request 21), and measured three phones
+  with no stream running. Results sit in `spikes/edge-vision/results/`. Best path per
+  phone, in inferences per second against a target of 2:
+
+  | Phone | Pose (BlazePose Lite) | Detection (EfficientDet-Lite0) |
+  | --- | --- | --- |
+  | iPhone 13 Pro, Safari | 37 on WebGL | 18 on WebGL |
+  | Pixel 9a, GrapheneOS, JIT on | 26 on WebGL | 10 on WASM |
+  | Poco F1, Chrome | 12 on WebGL | 8 on WebGL |
+
+- Learned how each browser treats the GPU. GrapheneOS's browser and Chrome on the Poco
+  both expose WebGPU and hand out no adapter. WebGL works on all three phones, and
+  MediaPipe's GPU path uses it. On GrapheneOS, WebAssembly runs 35 times slower until
+  JavaScript JIT is enabled for the site; WebGL is unaffected.
+- Built the under-load page, study step 2 (pull request 22). It publishes an encrypted
+  720p simulcast stream to the real stack with the camera page's settings, runs the models
+  on the same frames, and scores each ten seconds.
+- Ran it twice against the VPS. The publish path works: token, connection, encryption,
+  camera. Neither run counts. In the first nobody watched, so LiveKit paused the video;
+  in the second the viewer left the camera in the grid, so the phone sent only the 180p
+  layer. In both, pose held 5 inferences per second at about 53 ms for seven minutes
+  with no slowdown.
+
+**Decided**
+
+- Step 1 passes on all three phones. MediaPipe on WebGL is the path; ONNX Runtime and
+  WebGPU are not needed for pose or detection.
+- An under-load run is valid only while a viewer shows the camera at full size, which
+  makes the phone encode the 720p layer. The page now marks other windows invalid.
+- A GrapheneOS camera phone needs JIT enabled for the site, once, for the WASM path.
+  The WebGL path needs nothing.
+- Hazards that need a custom detector (fire, weapons) will take a permissive detector
+  fine-tuned on a PC; no trustworthy pretrained one turned up.
+
+**Open**
+
+- No valid under-load run exists, so the study's deciding question is unanswered.
+- The under-load page's tolerances (720p in 95% of windows, CPU-limited in at most 5%)
+  are a first reading of "holds 720p30"; the spec gives none.
+- The Poco slowed 1.78 times within 20 seconds in step 1. It is the phone most likely to
+  fail 30 minutes under load.
+- On the iPhone, Safari reloaded the page when the ONNX Runtime rows ran. Memory is the
+  suspect, untested. It matters only if YOLOX is needed.
+- Results do not name their phone, and the Pixel and the Poco report identical browser
+  details. The pages need a device-name field. Which phone made today's two stream runs
+  is unrecorded.
+- The models run on the main thread. The spec's design puts them in a worker.
+- Not built: LiteRT.js, MoveNet MultiPose, D-FINE-N, RF-DETR Nano, a float
+  EfficientDet, the fall rule, the alert path, and the stills.
+- Dataset licences (OmniFall, D-Fire) are unconfirmed, and iOS Safari's WebGPU support
+  rests on what one phone reported.
+- Pull requests 20, 21, and 22 are open and stacked in that order.
+- Two dev servers may still run on this PC, on ports 5199 and 5200, in old PowerShell
+  windows. Close them before the next run.
+- Not confirmed: that the stack was stopped after today's runs.
+- Everything open in the November 16 entry stays open.
+
+**Resume here**
+
+Two tracks. For edge vision, take the first valid under-load run: start one dev server
+with `CAMDASH_SERVER` set, open the dashboard in a PC browser, join the room, open the
+camera at full size, and confirm the phone's table reads 720p near 2,000 kbit/s. Then
+run each phone twice for 30 minutes, once with models off as the baseline and once with
+pose on WebGL, and write the results into a report under `docs/field-tests/`. Add the
+device-name field first. `spikes/edge-vision/README.md` has the steps. For Phase 1,
+task 6 continues exactly as the November 16 entry describes.
+
 ## 2026-11-16 — Delay measured on Wi-Fi; capture shows only ciphertext
 
 **Done**
